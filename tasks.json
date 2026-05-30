@@ -1,0 +1,3449 @@
+{
+  "version": 1,
+  "count": 172,
+  "tasks": [
+    {
+      "id": "t1",
+      "sectionN": 1,
+      "topicIdx": 0,
+      "n": 1,
+      "title": "Первое Vue-приложение",
+      "diff": 1,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Создай минимальное Vue 3-приложение через createApp и примонтируй к #app. Выведи «Привет, Vue!» через реактивные данные.",
+      "criteria": [
+        "createApp(App) создаёт приложение",
+        "Монтирование к id=\"app\"",
+        "Строка через {{ }}, не innerHTML",
+        "В консоли нет ошибок"
+      ],
+      "code": "const { createApp, ref } = Vue\nconst App = {\n  setup() {\n    // TODO: создай реактивное сообщение\n    return {}\n  },\n  template: `<div><!-- TODO: выведи через {{ }} --></div>`\n}\n// TODO: createApp(App).mount('#app')",
+      "sol": "const { createApp, ref } = Vue\nconst App = {\n  setup() {\n    const message = ref('Привет, Vue!')\n    return { message }\n  },\n  template: `<div style=\"padding:8px\"><h2>{{ message }}</h2></div>`\n}\ncreateApp(App).mount('#app')"
+    },
+    {
+      "id": "t2",
+      "sectionN": 1,
+      "topicIdx": 0,
+      "n": 2,
+      "title": "Несколько экземпляров приложения",
+      "diff": 2,
+      "dual": true,
+      "noRun": false,
+      "extras": [],
+      "cond": "Два независимых Vue-приложения на одной странице (#app-a и #app-b) — у каждого свой счётчик кликов.",
+      "criteria": [
+        "Два отдельных вызова createApp()",
+        "Состояние счётчиков независимо",
+        "Оба монтируются без ошибок",
+        "Нет общего store"
+      ],
+      "code": "const { createApp, ref } = Vue\nconst AppA = {\n  setup() { return {} },\n  template: `<div>TODO: счётчик A</div>`\n}\nconst AppB = {\n  setup() { return {} },\n  template: `<div>TODO: счётчик B</div>`\n}\n// TODO: примонтируй оба",
+      "sol": "const { createApp, ref } = Vue\nfunction makeCounter(label, color) {\n  return {\n    setup() { const c = ref(0); return { c, label, color } },\n    template: `<div :style=\"{border:'2px solid '+color,padding:'12px',borderRadius:'8px',marginBottom:'10px'}\"><b>{{ label }}</b><p>Кликов: {{ c }}</p><button @click=\"c++\">+1</button></div>`\n  }\n}\ncreateApp(makeCounter('Приложение A','#42b883')).mount('#app-a')\ncreateApp(makeCounter('Приложение B','#35495e')).mount('#app-b')"
+    },
+    {
+      "id": "t3",
+      "sectionN": 1,
+      "topicIdx": 0,
+      "n": 3,
+      "title": "app.config.globalProperties",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Зарегистрируй $formatDate через app.config.globalProperties. Форматирует Date → «ДД.ММ.ГГГГ».",
+      "criteria": [
+        "$formatDate доступен без импорта",
+        "Возвращает строку вида \"01.06.2025\"",
+        "Дополняет нулями (01, не 1)",
+        "Используется через {{ $formatDate(...) }}"
+      ],
+      "code": "const { createApp } = Vue\nconst app = createApp({\n  template: `<div><p>Сегодня: {{ $formatDate(new Date()) }}</p></div>`\n})\n// TODO: app.config.globalProperties.$formatDate = ...\napp.mount('#app')",
+      "sol": "const { createApp } = Vue\nconst app = createApp({\n  template: `<div style=\"padding:8px\"><p>Сегодня: {{ $formatDate(new Date()) }}</p><p>Пример: {{ $formatDate(new Date('1990-06-05')) }}</p></div>`\n})\napp.config.globalProperties.$formatDate = (d) => {\n  const p = n => String(n).padStart(2,'0')\n  return p(d.getDate())+'.'+p(d.getMonth()+1)+'.'+d.getFullYear()\n}\napp.mount('#app')"
+    },
+    {
+      "id": "t4",
+      "sectionN": 1,
+      "topicIdx": 0,
+      "n": 4,
+      "title": "Глобальный обработчик ошибок",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Настрой app.config.errorHandler: логируй имя компонента и хук, показывай уведомление пользователю.",
+      "criteria": [
+        "errorHandler перехватывает ошибки из хуков",
+        "Логируется имя компонента и хук (info)",
+        "Уведомление без деталей ошибки",
+        "Ошибки дочерних перехватываются"
+      ],
+      "code": "const { createApp, ref, onMounted } = Vue\nconst Broken = {\n  name: 'Broken',\n  setup() { onMounted(() => { throw new Error('Ошибка!') }) },\n  template: `<div>Компонент с ошибкой</div>`\n}\nconst app = createApp({\n  components: { Broken },\n  setup() { const msg = ref(''); return { msg } },\n  template: `<div><p v-if=\"msg\" style=\"color:red\">{{ msg }}</p><Broken /></div>`\n})\n// TODO: app.config.errorHandler = (err, instance, info) => { ... }\napp.mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 4: Глобальный обработчик ошибок"
+    },
+    {
+      "id": "t5",
+      "sectionN": 1,
+      "topicIdx": 0,
+      "n": 5,
+      "title": "warnHandler и фильтрация предупреждений",
+      "diff": 3,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "warnHandler: игнорируй «missing required prop», логируй остальные. Реактивный счётчик предупреждений.",
+      "criteria": [
+        "missing required prop подавляются",
+        "Остальные предупреждения логируются",
+        "Счётчик обновляется реактивно",
+        "Показана демонстрация работы"
+      ],
+      "code": "const { createApp, ref } = Vue\nconst Greeter = {\n  props: { name: { type: String, required: true } },\n  template: `<div>Привет, {{ name || 'Аноним' }}!</div>`\n}\nconst app = createApp({\n  components: { Greeter },\n  setup() { const cnt = ref(0); return { cnt } },\n  template: `<div><p>Предупреждений: {{ cnt }}</p><Greeter /></div>`\n})\n// TODO: app.config.warnHandler = (msg, inst, trace) => { ... }\napp.mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 5: warnHandler и фильтрация"
+    },
+    {
+      "id": "t6",
+      "sectionN": 1,
+      "topicIdx": 0,
+      "n": 6,
+      "title": "Алиасы и структура проекта",
+      "diff": 1,
+      "dual": false,
+      "noRun": true,
+      "extras": [],
+      "cond": "Настрой сборщик с алиасом @ для папки src. Добавь paths в tsconfig.json.",
+      "criteria": [
+        "Алиас @ резолвится в папку src",
+        "Импорт через @ работает в компонентах",
+        "tsconfig.json содержит paths для TS",
+        "Горячая перезагрузка работает"
+      ],
+      "code": "// vite.config.js — добавь в resolve.alias:\n//   '@': path.resolve(__dirname, 'src')\n\n// tsconfig.json — добавь в compilerOptions:\n//   paths: { } с маппингом алиаса\n\n// Используй алиас вместо относительных путей",
+      "sol": "// vite.config.js:\n// resolve: { alias: { '@': path.resolve(__dirname, 'src') } }\n\n// tsconfig.json:\n// compilerOptions.paths: { '@/*': ['src/*'] }"
+    },
+    {
+      "id": "t7",
+      "sectionN": 1,
+      "topicIdx": 1,
+      "n": 7,
+      "title": "Интерполяция и выражения",
+      "diff": 1,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Минимум 5 видов выражений в {{ }}. Разница {{ }} и v-text. Оба экранируют HTML.",
+      "criteria": [
+        "Минимум 5 разных выражений в {{ }}",
+        "Показана разница v-text vs {{ }}",
+        "HTML-теги экранируются",
+        "Все выражения реактивны"
+      ],
+      "code": "const { createApp, ref } = Vue\nconst App = {\n  setup() {\n    const msg = ref('Привет, Vue!')\n    const n = ref(42)\n    const active = ref(true)\n    const html = ref('<b>Жирный</b>')\n    return { msg, n, active, html }\n  },\n  template: `<div>\n    <p>{{ msg }}</p>\n    <!-- TODO: ещё 4 вида выражений -->\n    <!-- TODO: v-text vs {{ }} -->\n  </div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "const { createApp, ref } = Vue\nconst App = {\n  setup() {\n    const msg = ref('Привет, Vue!')\n    const n = ref(42)\n    const active = ref(true)\n    const html = ref('<b>Жирный</b>')\n    return { msg, n, active, html }\n  },\n  template: `<div style=\"padding:8px;font-family:sans-serif\">\n    <p>Строка: {{ msg }}</p>\n    <p>Арифметика: {{ n * 2 }}</p>\n    <p>Тернарный: {{ active ? 'Да' : 'Нет' }}</p>\n    <p>Метод: {{ msg.toUpperCase() }}</p>\n    <p>JSON: {{ JSON.stringify({x:1}) }}</p>\n    <hr/>\n    <p>v-text: <span v-text=\"msg\"></span></p>\n    <p>{{ }}: {{ msg }}</p>\n    <p>HTML в {{ }}: {{ html }}</p>\n  </div>`\n}\ncreateApp(App).mount('#app')"
+    },
+    {
+      "id": "t8",
+      "sectionN": 1,
+      "topicIdx": 1,
+      "n": 8,
+      "title": "v-html и защита от XSS",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [
+        "https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"
+      ],
+      "cond": "Покажи небезопасный v-html, затем безопасный с DOMPurify. b/i/a сохраняются, script убирается.",
+      "criteria": [
+        "Небезопасный вариант прокомментирован",
+        "script-теги удаляются при санитизации",
+        "b/i/a сохраняются после санитизации",
+        "Комментарий когда v-html допустим"
+      ],
+      "code": "const { createApp, ref, computed } = Vue\nconst App = {\n  setup() {\n    const input = ref('<b>Жирный</b> <script>alert(\"XSS\")<\\/script>')\n    // const safe = computed(() => DOMPurify.sanitize(input.value))\n    return { input }\n  },\n  template: `<div>\n    <textarea v-model=\"input\" rows=\"2\" style=\"width:100%\"></textarea>\n    <p>Небезопасно:</p><div v-html=\"input\"></div>\n    <!-- TODO: безопасный вариант с DOMPurify -->\n  </div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "const { createApp, ref, computed } = Vue\nconst App = {\n  setup() {\n    const input = ref('<b>Жирный</b> <i>курсив</i> <script>alert(\"XSS\")<\\/script>')\n    const safe = computed(() => DOMPurify.sanitize(input.value))\n    return { input, safe }\n  },\n  template: `<div style=\"padding:8px;font-family:sans-serif\">\n    <textarea v-model=\"input\" rows=\"3\" style=\"width:100%;padding:6px;margin-bottom:8px\"></textarea>\n    <p><b>Небезопасно:</b></p>\n    <div style=\"border:1px solid #f00;padding:8px;background:#fff5f5\" v-html=\"input\"></div>\n    <p style=\"margin-top:8px\"><b>DOMPurify:</b></p>\n    <div style=\"border:1px solid #0a0;padding:8px;background:#f5fff5\" v-html=\"safe\"></div>\n  </div>`\n}\ncreateApp(App).mount('#app')"
+    },
+    {
+      "id": "t9",
+      "sectionN": 1,
+      "topicIdx": 1,
+      "n": 9,
+      "title": "Динамические атрибуты v-bind",
+      "diff": 1,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Карточка товара: src, alt, href, disabled через v-bind:attr и :attr.",
+      "criteria": [
+        "Оба синтаксиса: v-bind:attr и :attr",
+        "disabled как булевый атрибут",
+        "inStock=false блокирует кнопку",
+        "img без src не вызывает ошибок"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 9: Динамические атрибуты v-bind\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 9: Динамические атрибуты v-bind"
+    },
+    {
+      "id": "t10",
+      "sectionN": 1,
+      "topicIdx": 1,
+      "n": 10,
+      "title": "Объектный v-bind",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "v-bind объектом разворачивает все атрибуты. Отдельный :attr переопределяет.",
+      "criteria": [
+        "Объект применяет все атрибуты",
+        "Переопределение через :attr",
+        "Порядок важен",
+        "Реактивное изменение обновляет"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 10: Объектный v-bind\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 10: Объектный v-bind"
+    },
+    {
+      "id": "t11",
+      "sectionN": 1,
+      "topicIdx": 1,
+      "n": 11,
+      "title": "Динамические аргументы директив",
+      "diff": 3,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "[eventName] и [attrName] для универсальной привязки.",
+      "criteria": [
+        "[eventName] подписывается",
+        "Смена — старый отписывается",
+        ":[attrName] для любого атрибута",
+        "null удаляет привязку"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 11: Динамические аргументы директив\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 11: Динамические аргументы директив"
+    },
+    {
+      "id": "t12",
+      "sectionN": 1,
+      "topicIdx": 1,
+      "n": 12,
+      "title": "Модификаторы событий",
+      "diff": 1,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Форма: .prevent, .stop, .once, .self.",
+      "criteria": [
+        ".prevent останавливает перезагрузку",
+        ".stop предотвращает всплытие",
+        ".once — ровно 1 раз",
+        ".self — только клик по div"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 12: Модификаторы событий\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 12: Модификаторы событий"
+    },
+    {
+      "id": "t13",
+      "sectionN": 1,
+      "topicIdx": 1,
+      "n": 13,
+      "title": "Модификаторы клавиш",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Ctrl+S, Esc, Enter без Shift, Delete с confirm.",
+      "criteria": [
+        "Ctrl+S не вызывает диалог браузера",
+        ".enter.exact без модификаторов",
+        "Shift+Enter не вызывает confirm",
+        "Esc как отмена"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 13: Модификаторы клавиш\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 13: Модификаторы клавиш"
+    },
+    {
+      "id": "t14",
+      "sectionN": 1,
+      "topicIdx": 1,
+      "n": 14,
+      "title": "Ограничения шаблонных выражений",
+      "diff": 3,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Math/Date — доступны, window — нет. Composable useWindowSize().",
+      "criteria": [
+        "Белый список глобалей Vue",
+        "window напрямую недоступен",
+        "Composable возвращает reactive",
+        "Объяснено зачем ограничения"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 14: Ограничения шаблонных выражений\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 14: Ограничения шаблонных выражений"
+    },
+    {
+      "id": "t15",
+      "sectionN": 1,
+      "topicIdx": 2,
+      "n": 15,
+      "title": "ref() vs reactive()",
+      "diff": 1,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "ref для примитивов, reactive для объектов, toRefs при деструктуризации.",
+      "criteria": [
+        "ref для примитивов, reactive для объектов",
+        "Деструктуризация теряет реактивность",
+        "toRefs восстанавливает",
+        "ref в шаблоне без .value"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 15: ref() vs reactive()\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 15: ref() vs reactive()"
+    },
+    {
+      "id": "t16",
+      "sectionN": 1,
+      "topicIdx": 2,
+      "n": 16,
+      "title": "Вложенные reactive объекты",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Глубокий reactive (user→address→city). Сравни с shallowReactive.",
+      "criteria": [
+        "Любой уровень обновляет шаблон",
+        "shallowReactive — только 1-й уровень",
+        "shallowReactive.nested.count не ре-рендерит",
+        "Объяснено когда shallowReactive лучше"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 16: Вложенные reactive объекты\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 16: Вложенные reactive объекты"
+    },
+    {
+      "id": "t17",
+      "sectionN": 1,
+      "topicIdx": 2,
+      "n": 17,
+      "title": "Реактивность массивов",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "push/pop/splice/sort реактивны. Прямое присвоение по индексу работает в Vue 3.",
+      "criteria": [
+        "push/pop/splice/sort/reverse реактивны",
+        "Прямое присвоение по индексу работает",
+        "Замена массива целиком реактивна",
+        "Фильтрация через computed не мутирует"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 17: Реактивность массивов\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 17: Реактивность массивов"
+    },
+    {
+      "id": "t18",
+      "sectionN": 1,
+      "topicIdx": 2,
+      "n": 18,
+      "title": "ref с объектами",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Авторазворачивание в reactive(), в шаблоне, НЕразворачивание в массивах.",
+      "criteria": [
+        "В reactive ref разворачивается",
+        "В шаблоне ref без .value",
+        "В reactive-массиве нужен .value",
+        "ref(obj) и reactive(obj) разные"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 18: ref с объектами\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 18: ref с объектами"
+    },
+    {
+      "id": "t19",
+      "sectionN": 1,
+      "topicIdx": 2,
+      "n": 19,
+      "title": "markRaw",
+      "diff": 3,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Объект в reactive без Proxy через markRaw. isProxy() = false.",
+      "criteria": [
+        "markRaw предотвращает Proxy",
+        "isProxy = false",
+        "Объяснено когда markRaw критичен",
+        "Показана разница"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 19: markRaw\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 19: markRaw"
+    },
+    {
+      "id": "t20",
+      "sectionN": 1,
+      "topicIdx": 2,
+      "n": 20,
+      "title": "readonly",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Паттерн store: внутри изменяемо, снаружи readonly().",
+      "criteria": [
+        "readonly() блокирует мутации",
+        "Предупреждение в dev",
+        "Изменения через функции",
+        "isReadonly = true"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 20: readonly\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 20: readonly"
+    },
+    {
+      "id": "t21",
+      "sectionN": 1,
+      "topicIdx": 2,
+      "n": 21,
+      "title": "triggerRef",
+      "diff": 3,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "shallowRef + изменение вложенных без ре-рендера + triggerRef.",
+      "criteria": [
+        "shallowRef только замена .value",
+        "Мутация без triggerRef не обновляет",
+        "triggerRef вызывает обновление",
+        "Use-case с внешними библиотеками"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 21: triggerRef\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 21: triggerRef"
+    },
+    {
+      "id": "t22",
+      "sectionN": 1,
+      "topicIdx": 2,
+      "n": 22,
+      "title": "Map/Set реактивность",
+      "diff": 3,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "reactive(new Map()) и reactive(new Set()). Все методы реактивны.",
+      "criteria": [
+        "Map.set/delete/clear реактивны",
+        "Set.add/delete/clear реактивны",
+        "v-for по Map через [key,value]",
+        ".size реактивен"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 22: Map/Set реактивность\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 22: Map/Set реактивность"
+    },
+    {
+      "id": "t23",
+      "sectionN": 1,
+      "topicIdx": 2,
+      "n": 23,
+      "title": "Производительность реактивности",
+      "diff": 3,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Сравни reactive([]), ref([]), shallowRef([]). Счётчик ре-рендеров.",
+      "criteria": [
+        "Количество ре-рендеров подсчитывается",
+        "shallowRef+замена=1 ре-рендер",
+        "Оптимальный паттерн обоснован",
+        "Batch vs поэлементное"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 23: Производительность реактивности\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 23: Производительность реактивности"
+    },
+    {
+      "id": "t24",
+      "sectionN": 1,
+      "topicIdx": 2,
+      "n": 24,
+      "title": "toRef",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "toRef(reactive,'key') — двунаправленная связь с источником.",
+      "criteria": [
+        "Двунаправленная связь",
+        "Изменение ref→reactive",
+        "Изменение reactive→ref",
+        "Показано в composable"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 24: toRef\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 24: toRef"
+    },
+    {
+      "id": "t25",
+      "sectionN": 1,
+      "topicIdx": 3,
+      "n": 25,
+      "title": "Базовое computed",
+      "diff": 1,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "computed для total/inStock/expensive. Кэширование vs method.",
+      "criteria": [
+        "3 computed",
+        "Повторный доступ не пересчитывает",
+        "Изменение инвалидирует кэш",
+        "Разница computed vs method"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 25: Базовое computed\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 25: Базовое computed"
+    },
+    {
+      "id": "t26",
+      "sectionN": 1,
+      "topicIdx": 3,
+      "n": 26,
+      "title": "Writable computed",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Конвертер rub↔usd через computed get/set.",
+      "criteria": [
+        "Изменение rub обновляет usd",
+        "Изменение usd обновляет rub",
+        "Смена rate пересчитывает оба",
+        "v-model работает"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 26: Writable computed\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 26: Writable computed"
+    },
+    {
+      "id": "t27",
+      "sectionN": 1,
+      "topicIdx": 3,
+      "n": 27,
+      "title": "Computed с зависимостями",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "filteredTodos зависит от todos, filter и search.",
+      "criteria": [
+        "Зависит от 3 источников",
+        "Изменение любого обновляет",
+        "Поиск регистронезависимый",
+        "Не мутирует источник"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 27: Computed с зависимостями\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 27: Computed с зависимостями"
+    },
+    {
+      "id": "t28",
+      "sectionN": 1,
+      "topicIdx": 3,
+      "n": 28,
+      "title": "onTrack/onTrigger",
+      "diff": 3,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Хуки отладки computed.",
+      "criteria": [
+        "onTrack логирует зависимость",
+        "onTrigger логирует инвалидацию",
+        "Только в development",
+        "1 выполнение при первом доступе"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 28: onTrack/onTrigger\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 28: onTrack/onTrigger"
+    },
+    {
+      "id": "t29",
+      "sectionN": 1,
+      "topicIdx": 3,
+      "n": 29,
+      "title": "Цепочки computed",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "rawData→filtered→sorted→paginated.",
+      "criteria": [
+        "Вся цепочка обновляется",
+        "filterText инвалидирует downstream",
+        "page только paginated",
+        "Нет дублирования логики"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 29: Цепочки computed\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 29: Цепочки computed"
+    },
+    {
+      "id": "t30",
+      "sectionN": 1,
+      "topicIdx": 3,
+      "n": 30,
+      "title": "computed форматирование",
+      "diff": 1,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "fullName, age, initials, phone.",
+      "criteria": [
+        "fullName реагирует на firstName/lastName",
+        "age с учётом даты",
+        "initials первые буквы",
+        "phone +7 (916) 123-45-67"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 30: computed форматирование\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 30: computed форматирование"
+    },
+    {
+      "id": "t31",
+      "sectionN": 1,
+      "topicIdx": 3,
+      "n": 31,
+      "title": "Антипаттерны computed",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Исправь: мутация пропса, async, мутация ref.",
+      "criteria": [
+        "Мутация→[...items].sort()",
+        "async→watch",
+        "Side effect вынесен",
+        "Комментарии"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 31: Антипаттерны computed\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 31: Антипаттерны computed"
+    },
+    {
+      "id": "t32",
+      "sectionN": 1,
+      "topicIdx": 3,
+      "n": 32,
+      "title": "Computed vs Methods",
+      "diff": 1,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Счётчики вызовов показывают разницу.",
+      "criteria": [
+        "Счётчики в шаблоне",
+        "computed 1 раз",
+        "method каждый ре-рендер",
+        "Сценарий где method лучше"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 32: Computed vs Methods\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 32: Computed vs Methods"
+    },
+    {
+      "id": "t33",
+      "sectionN": 1,
+      "topicIdx": 4,
+      "n": 33,
+      "title": "watch — варианты источников",
+      "diff": 1,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "ref, reactive, getter, массив — newVal/oldVal.",
+      "criteria": [
+        "watch(ref) корректен",
+        "watch(getter) для reactive",
+        "watch(array) массивы",
+        "watch(reactive) oldVal===newVal"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 33: watch — варианты источников\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 33: watch — варианты источников"
+    },
+    {
+      "id": "t34",
+      "sectionN": 1,
+      "topicIdx": 4,
+      "n": 34,
+      "title": "watch deep/immediate",
+      "diff": 1,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Настройки с deep:true и immediate:true.",
+      "criteria": [
+        "Без deep вложенные не срабатывают",
+        "С deep срабатывают",
+        "immediate синхронный запуск",
+        "При deep oldVal===newVal"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 34: watch deep/immediate\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 34: watch deep/immediate"
+    },
+    {
+      "id": "t35",
+      "sectionN": 1,
+      "topicIdx": 4,
+      "n": 35,
+      "title": "watchEffect",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Автоматическое отслеживание зависимостей.",
+      "criteria": [
+        "Запускается немедленно",
+        "Автоподписка",
+        "Новый ref подписывается",
+        "Разница watch vs watchEffect"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 35: watchEffect\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 35: watchEffect"
+    },
+    {
+      "id": "t36",
+      "sectionN": 1,
+      "topicIdx": 4,
+      "n": 36,
+      "title": "Остановка наблюдателей",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "stop() после 5 изменений.",
+      "criteria": [
+        "stop() прекращает",
+        "В setup автостоп",
+        "Вне компонента вручную",
+        "watchEffect тоже stop()"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 36: Остановка наблюдателей\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 36: Остановка наблюдателей"
+    },
+    {
+      "id": "t37",
+      "sectionN": 1,
+      "topicIdx": 4,
+      "n": 37,
+      "title": "flush timing",
+      "diff": 3,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "pre/post/sync — разница в доступе к DOM.",
+      "criteria": [
+        "pre до DOM",
+        "post после DOM",
+        "sync синхронно",
+        "Порядок console.log"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 37: flush timing\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 37: flush timing"
+    },
+    {
+      "id": "t38",
+      "sectionN": 1,
+      "topicIdx": 4,
+      "n": 38,
+      "title": "onCleanup и AbortController",
+      "diff": 3,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Поиск с отменой предыдущего fetch.",
+      "criteria": [
+        "onCleanup перед следующим",
+        "AbortController прерывает",
+        "AbortError перехватывается",
+        "Race condition исключён"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 38: onCleanup и AbortController\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 38: onCleanup и AbortController"
+    },
+    {
+      "id": "t39",
+      "sectionN": 1,
+      "topicIdx": 4,
+      "n": 39,
+      "title": "watch once: true",
+      "diff": 1,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Одноразовый наблюдатель vs stop().",
+      "criteria": [
+        "Ровно 1 раз",
+        "Автоудаляется",
+        "Эквивалент через stop()",
+        "Use-case инициализация"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 39: watch once: true\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 39: watch once: true"
+    },
+    {
+      "id": "t40",
+      "sectionN": 1,
+      "topicIdx": 4,
+      "n": 40,
+      "title": "watchPostEffect",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Измерение DOM после обновления.",
+      "criteria": [
+        "Запускается после DOM",
+        "Размеры из обновлённого",
+        "Почему watchEffect не подходит",
+        "watchSyncEffect с предупреждением"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 40: watchPostEffect\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 40: watchPostEffect"
+    },
+    {
+      "id": "t41",
+      "sectionN": 1,
+      "topicIdx": 4,
+      "n": 41,
+      "title": "Наблюдатель за маршрутом",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Перезагрузка при смене route.params.id.",
+      "criteria": [
+        "immediate загрузка",
+        "Смена id→запрос",
+        "onCleanup отменяет",
+        "LoadingState показан"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 41: Наблюдатель за маршрутом\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 41: Наблюдатель за маршрутом"
+    },
+    {
+      "id": "t42",
+      "sectionN": 1,
+      "topicIdx": 5,
+      "n": 42,
+      "title": "Inline vs метод-ссылка",
+      "diff": 1,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "count++, add(5), ссылка, $event.",
+      "criteria": [
+        "Inline count++ работает",
+        "Ссылка авто Event",
+        "$event позиционируется",
+        "Разница прокомментирована"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 42: Inline vs метод-ссылка\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 42: Inline vs метод-ссылка"
+    },
+    {
+      "id": "t43",
+      "sectionN": 1,
+      "topicIdx": 5,
+      "n": 43,
+      "title": "Кастомные события",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Rating с emit update:rating и валидатором 1-5.",
+      "criteria": [
+        "defineEmits с валидатором",
+        "Диапазон 1-5",
+        "Некорректный→предупреждение",
+        "Родитель через $event"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 43: Кастомные события\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 43: Кастомные события"
+    },
+    {
+      "id": "t44",
+      "sectionN": 1,
+      "topicIdx": 5,
+      "n": 44,
+      "title": "Нативные события",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "inheritAttrs:false + v-bind=$attrs вместо .native.",
+      "criteria": [
+        "Нет .native",
+        "inheritAttrs:false + v-bind=$attrs",
+        "Click проксируется",
+        "Объяснено почему лучше"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 44: Нативные события\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 44: Нативные события"
+    },
+    {
+      "id": "t45",
+      "sectionN": 1,
+      "topicIdx": 5,
+      "n": 45,
+      "title": "Throttle/debounce",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Input debounce 300мс, scroll throttle 100мс.",
+      "criteria": [
+        "debounce через 300мс",
+        "throttle не чаще 100мс",
+        "onUnmounted отменяет",
+        "debounce.cancel()"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 45: Throttle/debounce\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 45: Throttle/debounce"
+    },
+    {
+      "id": "t46",
+      "sectionN": 1,
+      "topicIdx": 5,
+      "n": 46,
+      "title": "Модификатор .capture",
+      "diff": 3,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "capture outer→middle→bubble.",
+      "criteria": [
+        "capture до bubble",
+        "Полный порядок",
+        "capture+stop в capture-фазе",
+        "Use-case"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 46: Модификатор .capture\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 46: Модификатор .capture"
+    },
+    {
+      "id": "t47",
+      "sectionN": 1,
+      "topicIdx": 5,
+      "n": 47,
+      "title": "Кастомные модификаторы v-model",
+      "diff": 3,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "TextInput: .capitalize и .trim.",
+      "criteria": [
+        "capitalize первую букву",
+        "trim убирает пробелы",
+        "Комбинируются",
+        "modelModifiers={capitalize:true}"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 47: Кастомные модификаторы v-model\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 47: Кастомные модификаторы v-model"
+    },
+    {
+      "id": "t48",
+      "sectionN": 1,
+      "topicIdx": 5,
+      "n": 48,
+      "title": "Tooltip",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "mouseenter/leave + focus/blur. Позиция из MouseEvent.",
+      "criteria": [
+        "Показывается/скрывается",
+        "Keyboard: focus/blur",
+        "Позиция из clientX/clientY",
+        "Не выходит за viewport"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 48: Tooltip\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 48: Tooltip"
+    },
+    {
+      "id": "t49",
+      "sectionN": 1,
+      "topicIdx": 6,
+      "n": 49,
+      "title": "Все хуки жизненного цикла",
+      "diff": 1,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "beforeMount→mounted→beforeUpdate→updated→beforeUnmount→unmounted.",
+      "criteria": [
+        "Порядок правильный",
+        "beforeUpdate/updated при изменении",
+        "beforeUnmount/unmounted при удалении",
+        "В mounted DOM доступен"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 49: Все хуки жизненного цикла\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 49: Все хуки жизненного цикла"
+    },
+    {
+      "id": "t50",
+      "sectionN": 1,
+      "topicIdx": 6,
+      "n": 50,
+      "title": "onMounted и DOM",
+      "diff": 1,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "useTemplateRef: размеры, focus, инициализация.",
+      "criteria": [
+        "null до mounted",
+        "focus() корректен",
+        "Библиотека в onMounted",
+        "Уничтожение в onBeforeUnmount"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 50: onMounted и DOM\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 50: onMounted и DOM"
+    },
+    {
+      "id": "t51",
+      "sectionN": 1,
+      "topicIdx": 6,
+      "n": 51,
+      "title": "onUpdated и чат",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Автопрокрутка только при добавлении.",
+      "criteria": [
+        "Прокрутка только при добавлении",
+        "Другие изменения нет",
+        "Работает быстро",
+        "Без nextTick"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 51: onUpdated и чат\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 51: onUpdated и чат"
+    },
+    {
+      "id": "t52",
+      "sectionN": 1,
+      "topicIdx": 6,
+      "n": 52,
+      "title": "onErrorCaptured",
+      "diff": 3,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "ErrorBoundary: fallback UI, return false, retry.",
+      "criteria": [
+        "Перехватывает дочерние",
+        "return false останавливает",
+        "Fallback UI",
+        "key++ пересоздаёт"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 52: onErrorCaptured\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 52: onErrorCaptured"
+    },
+    {
+      "id": "t53",
+      "sectionN": 1,
+      "topicIdx": 6,
+      "n": 53,
+      "title": "onActivated/onDeactivated",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "keep-alive вкладки: таймер только когда активна.",
+      "criteria": [
+        "onMounted не повторяется",
+        "onActivated при показе",
+        "onDeactivated при скрытии",
+        "Таймер активен когда активна"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 53: onActivated/onDeactivated\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 53: onActivated/onDeactivated"
+    },
+    {
+      "id": "t54",
+      "sectionN": 1,
+      "topicIdx": 6,
+      "n": 54,
+      "title": "nextTick",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Textarea расширяется через nextTick.",
+      "criteria": [
+        "Без nextTick старые размеры",
+        "После nextTick актуальные",
+        "Textarea расширяется",
+        "Альтернатива через onUpdated"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 54: nextTick\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 54: nextTick"
+    },
+    {
+      "id": "t55",
+      "sectionN": 1,
+      "topicIdx": 6,
+      "n": 55,
+      "title": "Хуки parent+child",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "parent:beforeMount→child:mounted→parent:mounted.",
+      "criteria": [
+        "Правильный порядок монтирования",
+        "Правильный порядок обновления",
+        "Правильный порядок unmount",
+        "Демонстрация"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 55: Хуки parent+child\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 55: Хуки parent+child"
+    },
+    {
+      "id": "t56",
+      "sectionN": 1,
+      "topicIdx": 7,
+      "n": 56,
+      "title": "async setup и Suspense",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "async setup() + Suspense fallback.",
+      "criteria": [
+        "async setup ожидает fetch",
+        "fallback во время загрузки",
+        "default после",
+        "Ошибки через onErrorCaptured"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 56: async setup и Suspense\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 56: async setup и Suspense"
+    },
+    {
+      "id": "t57",
+      "sectionN": 1,
+      "topicIdx": 7,
+      "n": 57,
+      "title": "Вложенный Suspense",
+      "diff": 3,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Внешний критичные, внутренний второстепенные.",
+      "criteria": [
+        "MainContent блокирует внешний",
+        "RelatedArticles независимо",
+        "Показывается когда MainContent готов",
+        "Внутренний skeleton отдельно"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 57: Вложенный Suspense\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 57: Вложенный Suspense"
+    },
+    {
+      "id": "t58",
+      "sectionN": 1,
+      "topicIdx": 7,
+      "n": 58,
+      "title": "Suspense и ошибки",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "@error + error UI с retry через :key.",
+      "criteria": [
+        "Ошибка через @error",
+        "Error UI",
+        "Retry через :key",
+        "Loading и error не вместе"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 58: Suspense и ошибки\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 58: Suspense и ошибки"
+    },
+    {
+      "id": "t59",
+      "sectionN": 1,
+      "topicIdx": 7,
+      "n": 59,
+      "title": "defineAsyncComponent",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "loadingComponent, errorComponent, delay, timeout.",
+      "criteria": [
+        "Ленивая загрузка",
+        "loadingComponent через delay",
+        "timeout→errorComponent",
+        "Внутри Suspense fallback"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 59: defineAsyncComponent\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 59: defineAsyncComponent"
+    },
+    {
+      "id": "t60",
+      "sectionN": 1,
+      "topicIdx": 7,
+      "n": 60,
+      "title": "Инициализация с Promise.all",
+      "diff": 3,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "config+user+permissions параллельно.",
+      "criteria": [
+        "3 запроса параллельно",
+        "Не рендерится до загрузки",
+        "Данные через provide",
+        "Ошибка→error-страница"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 60: Инициализация с Promise.all\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 60: Инициализация с Promise.all"
+    },
+    {
+      "id": "t61",
+      "sectionN": 1,
+      "topicIdx": 7,
+      "n": 61,
+      "title": "Transition + Suspense",
+      "diff": 3,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Анимация fallback→content. mode='out-in'.",
+      "criteria": [
+        "Переход анимирован",
+        "mode='out-in'",
+        ":key вызывает перезагрузку",
+        "Плавная анимация"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 61: Transition + Suspense\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 61: Transition + Suspense"
+    },
+    {
+      "id": "t62",
+      "sectionN": 1,
+      "topicIdx": 7,
+      "n": 62,
+      "title": "useAsyncState",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "composable {data, error, isLoading, refetch}.",
+      "criteria": [
+        "isLoading переключается",
+        "error сбрасывается",
+        "refetch() работает",
+        "AbortController при unmount"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 62: useAsyncState\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 62: useAsyncState"
+    },
+    {
+      "id": "t63",
+      "sectionN": 1,
+      "topicIdx": 7,
+      "n": 63,
+      "title": "SkeletonLoader",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Shimmer CSS. Повторяет раскладку контента.",
+      "criteria": [
+        "Повторяет раскладку",
+        "Shimmer через CSS",
+        "Не зависит от данных",
+        "Размеры соответствуют"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 63: SkeletonLoader\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 63: SkeletonLoader"
+    },
+    {
+      "id": "t64",
+      "sectionN": 1,
+      "topicIdx": 7,
+      "n": 64,
+      "title": "Оптимистичные обновления",
+      "diff": 3,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Лайк: мгновенный UI, откат при ошибке.",
+      "criteria": [
+        "UI мгновенно",
+        "Откат при ошибке",
+        "Двойной клик обработан",
+        "Блокировка при pending"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 64: Оптимистичные обновления\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 64: Оптимистичные обновления"
+    },
+    {
+      "id": "t65",
+      "sectionN": 2,
+      "topicIdx": 0,
+      "n": 65,
+      "title": "v-if vs v-show",
+      "diff": 1,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Докажи разницу: v-if размонтирует компонент (счётчик сбрасывается), v-show только скрывает.",
+      "criteria": [
+        "v-if при переключении — счётчик растёт",
+        "v-show — счётчик не меняется",
+        "v-show добавляет display:none",
+        "v-if=false не создаёт DOM-элемент"
+      ],
+      "code": "const { createApp, ref, onMounted } = Vue\nconst Counter = {\n  setup() {\n    const mounts = ref(0)\n    onMounted(() => mounts.value++)\n    return { mounts }\n  },\n  template: `<div style=\"border:1px solid #42b883;padding:12px;border-radius:6px\">Монтирований: {{ mounts }}</div>`\n}\nconst App = {\n  components: { Counter },\n  setup() {\n    const showIf = ref(true), showShow = ref(true)\n    return { showIf, showShow }\n  },\n  template: `<div>\n    <button @click=\"showIf = !showIf\">v-if</button>\n    <!-- TODO: <Counter v-if=\"showIf\" /> -->\n    <button @click=\"showShow = !showShow\">v-show</button>\n    <!-- TODO: <Counter v-show=\"showShow\" /> -->\n  </div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 65: v-if vs v-show"
+    },
+    {
+      "id": "t66",
+      "sectionN": 2,
+      "topicIdx": 0,
+      "n": 66,
+      "title": "v-if / v-else-if / v-else",
+      "diff": 1,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Компонент статуса заказа: pending(жёлтый), processing(синий), shipped(фиолетовый), delivered(зелёный), unknown(серый).",
+      "criteria": [
+        "Все 5 состояний — уникальный текст и цвет",
+        "v-else срабатывает для неизвестного",
+        "Интерактивный select для смены статуса",
+        "Цепочка без лишних вычислений"
+      ],
+      "code": "const { createApp, ref } = Vue\nconst App = {\n  setup() { return { status: ref('pending') } },\n  template: `<div>\n    <select v-model=\"status\"><option value=\"pending\">pending</option><option value=\"processing\">processing</option><option value=\"shipped\">shipped</option><option value=\"delivered\">delivered</option></select>\n    <!-- TODO: v-if/v-else-if/v-else -->\n  </div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 66: v-if/v-else-if/v-else"
+    },
+    {
+      "id": "t67",
+      "sectionN": 2,
+      "topicIdx": 0,
+      "n": 67,
+      "title": "v-if на template — без лишнего div",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Выведи группу элементов условно без div-обёртки через <template v-if>.",
+      "criteria": [
+        "template v-if не добавляет элемент в DOM",
+        "div v-if добавляет лишний элемент",
+        "Оба варианта визуально одинаковы",
+        "Показано через инспектор DOM"
+      ],
+      "code": "const { createApp, ref } = Vue\nconst App = {\n  setup() { return { isLoggedIn: ref(false) } },\n  template: `<div>\n    <button @click=\"isLoggedIn = !isLoggedIn\">{{ isLoggedIn ? 'Выйти' : 'Войти' }}</button>\n    <!-- Плохо — лишний div: -->\n    <div v-if=\"isLoggedIn\"><h2>Добро пожаловать!</h2><p>Вы вошли</p></div>\n    <!-- TODO: хорошо — через template v-if -->\n  </div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 67: v-if на template"
+    },
+    {
+      "id": "t68",
+      "sectionN": 2,
+      "topicIdx": 0,
+      "n": 68,
+      "title": "v-show на компоненте и производительность",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Табовый интерфейс через v-show: все вкладки монтируются сразу, переключение мгновенное.",
+      "criteria": [
+        "Все вкладки монтируются при загрузке",
+        "Переключение не вызывает onMounted",
+        "Время переключения мгновенное",
+        "Показано когда v-show невыгоден"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 68: v-show на компоненте и производительность\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 68: v-show на компоненте и производительность"
+    },
+    {
+      "id": "t69",
+      "sectionN": 2,
+      "topicIdx": 0,
+      "n": 69,
+      "title": "v-if с таблицей — антипаттерн",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "v-if и v-for на одном элементе — антипаттерн. v-if выносится на template.",
+      "criteria": [
+        "v-if и v-for НЕ на одном элементе",
+        "v-if на template вокруг tr",
+        "Счётчик видимых строк через computed",
+        "Сравнение с filter()"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 69: v-if с таблицей — антипаттерн\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 69: v-if с таблицей — антипаттерн"
+    },
+    {
+      "id": "t70",
+      "sectionN": 2,
+      "topicIdx": 0,
+      "n": 70,
+      "title": "Переключатель тёмной темы",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Тема в localStorage. v-if для иконки. CSS-класс dark на html.",
+      "criteria": [
+        "Тема в localStorage",
+        "v-if/v-else переключает иконку",
+        "Класс dark на html",
+        "Чтение из localStorage при инициализации"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 70: Переключатель тёмной темы\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 70: Переключатель тёмной темы"
+    },
+    {
+      "id": "t71",
+      "sectionN": 2,
+      "topicIdx": 0,
+      "n": 71,
+      "title": "Многоуровневые условия через computed",
+      "diff": 3,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "3 уровня вложенных v-if → computed со строкой состояния.",
+      "criteria": [
+        "Вложенные v-if заменены",
+        "Каждое состояние свой UI",
+        "Логика в одном computed",
+        "Тесты легко написать"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 71: Многоуровневые условия через computed\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 71: Многоуровневые условия через computed"
+    },
+    {
+      "id": "t72",
+      "sectionN": 2,
+      "topicIdx": 0,
+      "n": 72,
+      "title": "v-if с Transition",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Оберни v-if в Transition. Fade и slide-down анимации.",
+      "criteria": [
+        "enter-анимация при show=true",
+        "leave-анимация при show=false",
+        "Две анимации",
+        "Без layout shift"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 72: v-if с Transition\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 72: v-if с Transition"
+    },
+    {
+      "id": "t73",
+      "sectionN": 2,
+      "topicIdx": 1,
+      "n": 73,
+      "title": "v-for по массиву",
+      "diff": 1,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Все варианты v-for по массиву: только элемент и элемент+индекс. Нумерация с 1, чётные строки подсвечены.",
+      "criteria": [
+        "v-for с одним аргументом корректен",
+        "Индекс с нуля, отображается +1",
+        "Чётные строки через index % 2",
+        "Уникальный :key"
+      ],
+      "code": "const { createApp, ref } = Vue\nconst App = {\n  setup() {\n    const todos = ref([{id:1,text:'Купить кофе'},{id:2,text:'Написать код'},{id:3,text:'Тесты'}])\n    return { todos }\n  },\n  template: `<div>\n    <!-- TODO: v-for только с элементом -->\n    <!-- TODO: v-for с индексом и подсветкой чётных -->\n  </div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 73: v-for по массиву"
+    },
+    {
+      "id": "t74",
+      "sectionN": 2,
+      "topicIdx": 1,
+      "n": 74,
+      "title": "v-for по объекту",
+      "diff": 1,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Таблица характеристик через v-for по объекту. Все три варианта: только значение, значение+ключ, значение+ключ+индекс.",
+      "criteria": [
+        "Все пары ключ-значение выводятся",
+        "Порядок = Object.keys()",
+        "Третий аргумент — числовой индекс",
+        "key, не индекс в :key"
+      ],
+      "code": "const { createApp } = Vue\nconst App = {\n  setup() {\n    return { specs: { brand:'Apple', model:'MacBook Pro', cpu:'M3 Pro', ram:'18 GB' } }\n  },\n  template: `<div>\n    <!-- TODO: 3 варианта v-for по объекту -->\n  </div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 74: v-for по объекту"
+    },
+    {
+      "id": "t75",
+      "sectionN": 2,
+      "topicIdx": 1,
+      "n": 75,
+      "title": "v-for по числовому диапазону",
+      "diff": 1,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "v-for по числу: звёздный рейтинг (5 звёзд), пагинация (n страниц), сетка 3×3.",
+      "criteria": [
+        "v-for='n in 5' генерирует 1..5",
+        "Звёздный рейтинг подсвечивает первые n",
+        "Вложенный v-for создаёт 3×3",
+        "Ячейки пронумерованы 1..9"
+      ],
+      "code": "const { createApp, ref } = Vue\nconst App = {\n  setup() { return { rating: ref(3), pages: ref(5) } },\n  template: `<div>\n    <!-- TODO: рейтинг v-for=\"n in 5\" -->\n    <!-- TODO: пагинация -->\n    <!-- TODO: сетка 3x3 -->\n  </div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 75: v-for по диапазону"
+    },
+    {
+      "id": "t76",
+      "sectionN": 2,
+      "topicIdx": 1,
+      "n": 76,
+      "title": "v-for по строке",
+      "diff": 1,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Итерация по символам строки. Подсветка вхождений.",
+      "criteria": [
+        "v-for по строке итерирует символы",
+        "Индекс как второй аргумент",
+        "Подсветка через computed",
+        "Подсчёт вхождений"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 76: v-for по строке\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 76: v-for по строке"
+    },
+    {
+      "id": "t77",
+      "sectionN": 2,
+      "topicIdx": 1,
+      "n": 77,
+      "title": "Вложенный v-for",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Список категорий → список товаров. Уникальные :key на обоих уровнях.",
+      "criteria": [
+        "Внешний v-for по категориям",
+        "Внутренний по продуктам",
+        ":key на каждом уровне",
+        "Обновление при изменении"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 77: Вложенный v-for\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 77: Вложенный v-for"
+    },
+    {
+      "id": "t78",
+      "sectionN": 2,
+      "topicIdx": 1,
+      "n": 78,
+      "title": "v-for на template",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Таблица: каждая запись = 2 строки через template v-for.",
+      "criteria": [
+        "template v-for без лишних элементов",
+        "Две tr без обёртки",
+        ":key на template",
+        "Детали раскрываются"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 78: v-for на template\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 78: v-for на template"
+    },
+    {
+      "id": "t79",
+      "sectionN": 2,
+      "topicIdx": 1,
+      "n": 79,
+      "title": "Реактивные операции со списком",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "CRUD: добавление, удаление, inline-редактирование, перемещение вверх/вниз.",
+      "criteria": [
+        "push/filter не мутируют",
+        "Удаление через filter",
+        "Перемещение через деструктуризацию",
+        "Кнопки disabled на краях"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 79: Реактивные операции со списком\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 79: Реактивные операции со списком"
+    },
+    {
+      "id": "t80",
+      "sectionN": 2,
+      "topicIdx": 1,
+      "n": 80,
+      "title": "v-for с computed фильтром",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Список пользователей: фильтрация + сортировка.",
+      "criteria": [
+        "Исходный не мутируется",
+        "Фильтрация регистронезависимая",
+        "Сортировка по полю",
+        "Направление через клик"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 80: v-for с computed фильтром\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 80: v-for с computed фильтром"
+    },
+    {
+      "id": "t81",
+      "sectionN": 2,
+      "topicIdx": 2,
+      "n": 81,
+      "title": "Зачем нужен :key",
+      "diff": 1,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Список с input без :key и с :key. Без key текст прыгает при удалении первого элемента.",
+      "criteria": [
+        "Без :key — текст переносится",
+        "С :key — элемент удаляется корректно",
+        "Два списка рядом для сравнения",
+        "Объяснено почему Vue переиспользует узлы"
+      ],
+      "code": "const { createApp, ref } = Vue\nconst App = {\n  setup() {\n    const items = ref([{id:1,name:'Первый'},{id:2,name:'Второй'},{id:3,name:'Третий'}])\n    return { items, removeFirst: () => items.value.shift() }\n  },\n  template: `<div>\n    <button @click=\"removeFirst\">Удалить первый</button>\n    <!-- TODO: список без :key -->\n    <!-- TODO: список с :key=\"item.id\" -->\n  </div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 81: :key демонстрация"
+    },
+    {
+      "id": "t82",
+      "sectionN": 2,
+      "topicIdx": 2,
+      "n": 82,
+      "title": "Антипаттерн :key по индексу",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "key по индексу vs key по id при добавлении в начало.",
+      "criteria": [
+        "С key по индексу ре-рендер всех",
+        "С key по id только новый",
+        "Количество ре-рендеров",
+        "Когда key по индексу допустим"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 82: Антипаттерн :key по индексу\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 82: Антипаттерн :key по индексу"
+    },
+    {
+      "id": "t83",
+      "sectionN": 2,
+      "topicIdx": 2,
+      "n": 83,
+      "title": ":key для ремонтирования",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Смена :key=userId пересоздаёт компонент. Форма сбрасывается.",
+      "criteria": [
+        "Смена :key вызывает onMounted",
+        "Форма сбрасывается",
+        "Без :key данные загрязнены",
+        "onMounted логирует"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 83: :key для ремонтирования\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 83: :key для ремонтирования"
+    },
+    {
+      "id": "t84",
+      "sectionN": 2,
+      "topicIdx": 2,
+      "n": 84,
+      "title": "Составные ключи",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "id уникален только в группе → составной key 'category-id'.",
+      "criteria": [
+        "Составной key уникален",
+        "Vue не путает элементы",
+        "Добавление обновляет только новый",
+        "Key уникален в v-for"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 84: Составные ключи\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 84: Составные ключи"
+    },
+    {
+      "id": "t85",
+      "sectionN": 2,
+      "topicIdx": 2,
+      "n": 85,
+      "title": "Алгоритм диффинга",
+      "diff": 3,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "MutationObserver считает DOM-операции. С key vs без key.",
+      "criteria": [
+        "MutationObserver считает операции",
+        "С :key меньше DOM-операций",
+        "Результаты в таблице",
+        "Визуализация"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 85: Алгоритм диффинга\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 85: Алгоритм диффинга"
+    },
+    {
+      "id": "t86",
+      "sectionN": 2,
+      "topicIdx": 2,
+      "n": 86,
+      "title": ":key в TransitionGroup",
+      "diff": 3,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Анимация удаления применяется к нужному элементу с правильным :key.",
+      "criteria": [
+        "Удаляемый анимируется правильно",
+        "Без :key на неверном",
+        "Добавление анимировано",
+        "FLIP-анимация"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 86: :key в TransitionGroup\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 86: :key в TransitionGroup"
+    },
+    {
+      "id": "t87",
+      "sectionN": 2,
+      "topicIdx": 3,
+      "n": 87,
+      "title": "v-bind — все виды атрибутов",
+      "diff": 1,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Input: string, number, boolean через :attr. Покажи что :attr='false' удаляет атрибут из DOM.",
+      "criteria": [
+        "Все атрибуты через :attr",
+        "disabled='false' убирает атрибут",
+        "disabled='true' добавляет без значения",
+        "null/undefined удаляет атрибут"
+      ],
+      "code": "const { createApp, reactive } = Vue\nconst App = {\n  setup() {\n    const st = reactive({ type:'text', placeholder:'Введите имя', maxlength:20, disabled:false, readonly:false })\n    return { st }\n  },\n  template: `<div>\n    <!-- TODO: input со всеми :attr из st -->\n    <!-- TODO: checkbox для disabled/readonly -->\n  </div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 87: v-bind основы"
+    },
+    {
+      "id": "t88",
+      "sectionN": 2,
+      "topicIdx": 3,
+      "n": 88,
+      "title": "Динамические классы — объектный синтаксис",
+      "diff": 1,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Кнопка с :class объектом: базовый, вариант (primary/secondary/danger), размер, состояния (active, loading).",
+      "criteria": [
+        "Базовый класс всегда присутствует",
+        "Один активный класс варианта",
+        "Классы состояния комбинируются",
+        "Computed-версия показана"
+      ],
+      "code": "const { createApp, ref, computed } = Vue\nconst App = {\n  setup() {\n    const variant=ref('primary'), size=ref('md'), active=ref(false), loading=ref(false)\n    return { variant, size, active, loading }\n  },\n  template: `<div>\n    <!-- TODO: кнопка с :class объектом -->\n    <!-- TODO: controls -->\n    <style>.btn{padding:6px 14px;border:none;border-radius:4px;cursor:pointer}.btn-primary{background:#42b883;color:white}.btn-secondary{background:#35495e;color:white}.btn-danger{background:#ef4444;color:white}.btn-sm{font-size:11px;padding:3px 8px}.btn-lg{font-size:16px;padding:10px 20px}.active{outline:3px solid #000}.loading{opacity:.5;cursor:wait}</style>\n  </div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 88: Динамические классы объектный"
+    },
+    {
+      "id": "t89",
+      "sectionN": 2,
+      "topicIdx": 3,
+      "n": 89,
+      "title": "Массивный синтаксис :class",
+      "diff": 1,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Badge с :class массивом: строки, объекты, computed.",
+      "criteria": [
+        "Массив объединяет строки и объекты",
+        "Пустая строка не добавляет класс",
+        "null/undefined игнорируются",
+        "Итоговый className корректен"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 89: Массивный синтаксис :class\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 89: Массивный синтаксис :class"
+    },
+    {
+      "id": "t90",
+      "sectionN": 2,
+      "topicIdx": 3,
+      "n": 90,
+      "title": "Динамические inline-стили",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Прогресс-бар через :style объектом и массивом.",
+      "criteria": [
+        "Ширина реактивно обновляется",
+        "CSS transition плавный",
+        "camelCase и kebab-case",
+        "Массив стилей мержится"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 90: Динамические inline-стили\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 90: Динамические inline-стили"
+    },
+    {
+      "id": "t91",
+      "sectionN": 2,
+      "topicIdx": 3,
+      "n": 91,
+      "title": "v-bind объектом — Link компонент",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Универсальный Link: a href для внешних, RouterLink для внутренних.",
+      "criteria": [
+        "Объект разворачивает атрибуты",
+        "Внешние: target=_blank",
+        "Внутренние: RouterLink",
+        "Переопределение после v-bind"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 91: v-bind объектом — Link компонент\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 91: v-bind объектом — Link компонент"
+    },
+    {
+      "id": "t92",
+      "sectionN": 2,
+      "topicIdx": 3,
+      "n": 92,
+      "title": "aria-атрибуты",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Accordion с динамическими aria-expanded, aria-controls, aria-labelledby.",
+      "criteria": [
+        "aria-expanded строки true/false",
+        "aria-controls на panel id",
+        "aria-labelledby на кнопку",
+        "ID уникальны"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 92: aria-атрибуты\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 92: aria-атрибуты"
+    },
+    {
+      "id": "t93",
+      "sectionN": 2,
+      "topicIdx": 3,
+      "n": 93,
+      "title": ":style с CSS-переменными",
+      "diff": 3,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Темизация через --primary-color в :style.",
+      "criteria": [
+        "CSS-переменные через :style",
+        "Изменение мгновенно",
+        "var() наследуется",
+        "Color picker"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 93: :style с CSS-переменными\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 93: :style с CSS-переменными"
+    },
+    {
+      "id": "t94",
+      "sectionN": 2,
+      "topicIdx": 3,
+      "n": 94,
+      "title": "Условные href — кнопка-ссылка",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "ActionButton: a с href или button без href. Динамический :is.",
+      "criteria": [
+        "a рендерится с href",
+        "button без href",
+        ":href=undefined не добавляет",
+        "$attrs передаёт нераспознанные"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 94: Условные href — кнопка-ссылка\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 94: Условные href — кнопка-ссылка"
+    },
+    {
+      "id": "t95",
+      "sectionN": 2,
+      "topicIdx": 3,
+      "n": 95,
+      "title": "v-bind.prop и .attr",
+      "diff": 3,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Разница .prop (DOM-свойство) и .attr (HTML-атрибут).",
+      "criteria": [
+        "prop устанавливает DOM-свойство",
+        "textContent.prop безопасен",
+        "attr принудительно атрибут",
+        "Разница в DevTools"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 95: v-bind.prop и .attr\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 95: v-bind.prop и .attr"
+    },
+    {
+      "id": "t96",
+      "sectionN": 2,
+      "topicIdx": 3,
+      "n": 96,
+      "title": "Реактивный src и ленивая загрузка",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Галерея: :src, @error→fallback, :loading='lazy'.",
+      "criteria": [
+        "src реактивно",
+        "@error заменяет broken image",
+        "loading=lazy",
+        "width/height предотвращают CLS"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 96: Реактивный src и ленивая загрузка\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 96: Реактивный src и ленивая загрузка"
+    },
+    {
+      "id": "t97",
+      "sectionN": 2,
+      "topicIdx": 3,
+      "n": 97,
+      "title": "Boolean атрибуты — справочник",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Интерактивный справочник: disabled/checked/readonly при true/false/null/0.",
+      "criteria": [
+        "true→присутствует",
+        "false/null/undefined→нет",
+        "0→нет",
+        "Пустая строка→присутствует"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 97: Boolean атрибуты — справочник\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 97: Boolean атрибуты — справочник"
+    },
+    {
+      "id": "t108",
+      "sectionN": 2,
+      "topicIdx": 4,
+      "n": 108,
+      "title": "Слияние классов компонента и родителя",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Передай class из родителя в Button — классы сливаются. Покажи inheritAttrs: false + v-bind=$attrs.",
+      "criteria": [
+        "Классы сливаются в DOM",
+        "inheritAttrs:false + v-bind=$attrs",
+        "Слияние для динамических :class",
+        "Дублирующиеся классы не добавляются"
+      ],
+      "code": "const { createApp } = Vue\nconst MyButton = {\n  // TODO: inheritAttrs:false и v-bind=$attrs\n  template: `<button class=\"btn btn-base\"><slot /></button>`\n}\nconst App = {\n  components: { MyButton },\n  setup() { return {} },\n  template: `<div>\n    <!-- TODO: передай class=\"btn-primary\" -->\n    <MyButton>Кнопка</MyButton>\n    <style>.btn{padding:6px 14px;border:none;border-radius:4px;cursor:pointer}.btn-base{background:#e5e7eb;color:#111}.btn-primary{background:#42b883;color:white}</style>\n  </div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 108: Слияние классов"
+    },
+    {
+      "id": "t109",
+      "sectionN": 2,
+      "topicIdx": 4,
+      "n": 109,
+      "title": "Динамическая тема через CSS-классы",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "3 темы через класс на корневом элементе. CSS-переменные.",
+      "criteria": [
+        "Смена темы мгновенно",
+        "Все через CSS-переменные",
+        "Тема в localStorage",
+        "3 темы визуально различимы"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 109: Динамическая тема через CSS-классы\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 109: Динамическая тема через CSS-классы"
+    },
+    {
+      "id": "t110",
+      "sectionN": 2,
+      "topicIdx": 4,
+      "n": 110,
+      "title": "Условные стили для состояний формы",
+      "diff": 1,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Input с 5 визуальными состояниями через :class: default, focused, valid, invalid, disabled.",
+      "criteria": [
+        "Все 5 состояний визуально различимы",
+        "focused/blur корректны",
+        "valid/invalid через validate()",
+        "disabled имеет cursor:not-allowed"
+      ],
+      "code": "const { createApp, ref } = Vue\nconst App = {\n  setup() {\n    const state = ref('default'), value = ref('')\n    function validate() { /* TODO */ }\n    return { state, value, validate }\n  },\n  template: `<div>\n    <!-- TODO: input с :class для 5 состояний -->\n    <style>.input-wrap{padding:8px;border-radius:6px;border:2px solid #d0d0d0}.is-focused{border-color:#3b82f6}.is-valid{border-color:#22c55e}.is-invalid{border-color:#ef4444}.is-disabled{background:#f3f4f6}</style>\n  </div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 110: Состояния формы"
+    },
+    {
+      "id": "t111",
+      "sectionN": 2,
+      "topicIdx": 4,
+      "n": 111,
+      "title": "Анимированные классы — toast",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Toast-уведомления: slide-in появление, fade-out исчезание.",
+      "criteria": [
+        "Toast с анимацией",
+        "Автоудаление 3с",
+        "Несколько toast",
+        "Ручное закрытие"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 111: Анимированные классы — toast\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 111: Анимированные классы — toast"
+    },
+    {
+      "id": "t112",
+      "sectionN": 2,
+      "topicIdx": 4,
+      "n": 112,
+      "title": "Скелетон через :class",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Карточка с skeleton loading. Shimmer CSS.",
+      "criteria": [
+        ":class переключает skeleton",
+        "Shimmer через CSS",
+        "Размеры совпадают",
+        "Переход плавный"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 112: Скелетон через :class\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 112: Скелетон через :class"
+    },
+    {
+      "id": "t113",
+      "sectionN": 2,
+      "topicIdx": 4,
+      "n": 113,
+      "title": "Bar-chart через :style",
+      "diff": 3,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Bar-chart визуализация. Высота пропорциональна значению. Анимация.",
+      "criteria": [
+        "Высота пропорциональна",
+        "Максимальный выделен",
+        "Анимация при рендере",
+        "Tooltip при hover"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 113: Bar-chart через :style\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 113: Bar-chart через :style"
+    },
+    {
+      "id": "t114",
+      "sectionN": 2,
+      "topicIdx": 4,
+      "n": 114,
+      "title": "Комбинирование class и :class",
+      "diff": 1,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Статический class и динамический :class сливаются. Компонент Tag.",
+      "criteria": [
+        "Статический class присутствует",
+        ":class без удаления статических",
+        "large/outline через :class",
+        "colorClass через computed"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 114: Комбинирование class и :class\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 114: Комбинирование class и :class"
+    },
+    {
+      "id": "t98",
+      "sectionN": 2,
+      "topicIdx": 5,
+      "n": 98,
+      "title": "v-model на всех типах полей",
+      "diff": 1,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Форма регистрации: v-model на text, checkbox (булев и массив), radio, select (одиночный и multiple).",
+      "criteria": [
+        "Одиночный checkbox — булево",
+        "Массив checkbox добавляет/удаляет value",
+        "radio обновляет одну строку",
+        "select multiple — массив",
+        "JSON в реальном времени"
+      ],
+      "code": "const { createApp, reactive } = Vue\nconst App = {\n  setup() {\n    const form = reactive({ name:'', agree:false, hobbies:[], gender:'', country:'', langs:[] })\n    return { form }\n  },\n  template: `<div style=\"padding:12px;font-family:sans-serif\">\n    <input v-model=\"form.name\" placeholder=\"Имя\" style=\"display:block;margin-bottom:8px\"/>\n    <!-- TODO: checkbox agree, hobbies[], radio gender, select country, multiple langs -->\n    <pre style=\"background:#f5f5f5;padding:8px;font-size:12px\">{{ JSON.stringify(form,null,2) }}</pre>\n  </div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 98: v-model на всех типах"
+    },
+    {
+      "id": "t99",
+      "sectionN": 2,
+      "topicIdx": 5,
+      "n": 99,
+      "title": "Модификатор .lazy",
+      "diff": 1,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Поле поиска с v-model.lazy. Сравни: обычный — каждый input, .lazy — только blur/Enter. Счётчик.",
+      "criteria": [
+        "Без .lazy счётчик растёт при каждом нажатии",
+        ".lazy только при blur/Enter",
+        "Использует событие change",
+        "Показан use-case: API после ввода"
+      ],
+      "code": "const { createApp, ref, watch } = Vue\nconst App = {\n  setup() {\n    const s1=ref(''), s2=ref(''), c1=ref(0), c2=ref(0)\n    watch(s1, ()=>c1.value++); watch(s2, ()=>c2.value++)\n    return { s1, s2, c1, c2 }\n  },\n  template: `<div style=\"padding:12px;font-family:sans-serif\">\n    <p>v-model (обновлений: {{ c1 }}): <input v-model=\"s1\" placeholder=\"Печатай...\"/></p>\n    <!-- TODO: input v-model.lazy -->\n  </div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 99: v-model.lazy"
+    },
+    {
+      "id": "t100",
+      "sectionN": 2,
+      "topicIdx": 5,
+      "n": 100,
+      "title": ".number — числовые поля",
+      "diff": 1,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Без .number конкатенация. С .number правильное сложение.",
+      "criteria": [
+        "Без .number тип строка",
+        ".number конвертирует",
+        "Сумма корректна",
+        "typeof показывает разницу"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 100: .number — числовые поля\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 100: .number — числовые поля"
+    },
+    {
+      "id": "t101",
+      "sectionN": 2,
+      "topicIdx": 5,
+      "n": 101,
+      "title": ".trim — удаление пробелов",
+      "diff": 1,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "v-model.trim на username и email. Длина с trim и без.",
+      "criteria": [
+        "trim удаляет по краям",
+        "Пробелы внутри сохраняются",
+        "Работает при вставке",
+        "Длина для сравнения"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 101: .trim — удаление пробелов\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 101: .trim — удаление пробелов"
+    },
+    {
+      "id": "t102",
+      "sectionN": 2,
+      "topicIdx": 5,
+      "n": 102,
+      "title": "textarea и автоизменение высоты",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "v-model на textarea + авторасширение + счётчик символов.",
+      "criteria": [
+        "v-model синхронизирует",
+        "Высота растёт",
+        "Счётчик в реальном времени",
+        "Красный при 90% лимита"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 102: textarea и автоизменение высоты\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 102: textarea и автоизменение высоты"
+    },
+    {
+      "id": "t103",
+      "sectionN": 2,
+      "topicIdx": 5,
+      "n": 103,
+      "title": "select с динамическими options",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Зависимые select: страна → города. При смене страны сбрасывай город.",
+      "criteria": [
+        "Список городов обновляется",
+        "Город сбрасывается",
+        "Placeholder option",
+        "Submit недоступен без выбора"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 103: select с динамическими options\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 103: select с динамическими options"
+    },
+    {
+      "id": "t104",
+      "sectionN": 2,
+      "topicIdx": 5,
+      "n": 104,
+      "title": "defineModel (Vue 3.4+)",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "NumberStepper с v-model через defineModel. Шаг, min, max.",
+      "criteria": [
+        "defineModel двусторонняя привязка",
+        "Не выходит за min/max",
+        "Кнопки disabled на границах",
+        "Изменение снаружи обновляет"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 104: defineModel (Vue 3.4+)\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 104: defineModel (Vue 3.4+)"
+    },
+    {
+      "id": "t105",
+      "sectionN": 2,
+      "topicIdx": 6,
+      "n": 105,
+      "title": "Несколько v-model на компоненте",
+      "diff": 3,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "DateRangePicker с v-model:start и v-model:end. start не позже end — автокоррекция.",
+      "criteria": [
+        "v-model:start и v-model:end через defineModel",
+        "start > end сдвигает end",
+        "Оба значения реактивны",
+        "Отображается количество дней"
+      ],
+      "code": "const { createApp, ref } = Vue\nconst DateRangePicker = {\n  // TODO: defineModel('start') и defineModel('end')\n  template: `<div>TODO: два date input</div>`\n}\nconst App = {\n  components: { DateRangePicker },\n  setup() { const from=ref(''), to=ref(''); return { from, to } },\n  template: `<div style=\"padding:12px;font-family:sans-serif\">\n    <DateRangePicker v-model:start=\"from\" v-model:end=\"to\" />\n    <p>{{ from }} — {{ to }}</p>\n  </div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 105: Несколько v-model"
+    },
+    {
+      "id": "t106",
+      "sectionN": 2,
+      "topicIdx": 6,
+      "n": 106,
+      "title": "v-model с валидацией",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Email + пароль + подтверждение. Валидация через computed.",
+      "criteria": [
+        "Ошибки после blur (touched)",
+        "email по регулярке",
+        "Пароль мин. 8 симв + 1 цифра",
+        "Совпадение паролей"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 106: v-model с валидацией\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 106: v-model с валидацией"
+    },
+    {
+      "id": "t107",
+      "sectionN": 2,
+      "topicIdx": 6,
+      "n": 107,
+      "title": "Кастомные checkbox и radio",
+      "diff": 3,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Стилизованные checkbox/radio поддерживающие v-model. Два режима. a11y.",
+      "criteria": [
+        "Два режима: булев и массив",
+        "Визуально отличается",
+        "Пробел переключает",
+        "aria-checked и role=checkbox"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 107: Кастомные checkbox и radio\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 107: Кастомные checkbox и radio"
+    },
+    {
+      "id": "t115",
+      "sectionN": 2,
+      "topicIdx": 7,
+      "n": 115,
+      "title": "Директива v-focus",
+      "diff": 1,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Директива v-focus: автофокус при монтировании. Аргумент v-focus:300 — задержка в мс.",
+      "criteria": [
+        "v-focus фокусирует при монтировании",
+        "v-focus:300 с задержкой",
+        "Глобальная и локальная регистрация",
+        "Не ломает элементы без focus()"
+      ],
+      "code": "const { createApp } = Vue\nconst app = createApp({\n  template: `<div style=\"padding:12px;font-family:sans-serif\">\n    <p>v-focus (мгновенный):</p>\n    <input v-focus placeholder=\"Автофокус\" style=\"display:block;padding:6px;margin-bottom:8px;width:250px\"/>\n    <p>v-focus:500:</p>\n    <input v-focus:500 placeholder=\"Фокус через 500мс\" style=\"display:block;padding:6px;width:250px\"/>\n  </div>`\n})\n// TODO: app.directive('focus', { mounted(el, binding) { ... } })\napp.mount('#app')",
+      "sol": "const { createApp } = Vue\nconst app = createApp({\n  template: `<div style=\"padding:12px;font-family:sans-serif\">\n    <p>v-focus (мгновенный):</p>\n    <input v-focus placeholder=\"Автофокус\" style=\"display:block;padding:6px;margin-bottom:8px;width:250px;border:1px solid #d0d0d0;border-radius:4px\"/>\n    <p>v-focus:500:</p>\n    <input v-focus:500 placeholder=\"Фокус через 500мс\" style=\"display:block;padding:6px;width:250px;border:1px solid #d0d0d0;border-radius:4px\"/>\n  </div>`\n})\napp.directive('focus', {\n  mounted(el, binding) {\n    const delay = binding.arg ? parseInt(binding.arg) : 0\n    setTimeout(() => el.focus?.(), delay)\n  }\n})\napp.mount('#app')"
+    },
+    {
+      "id": "t116",
+      "sectionN": 2,
+      "topicIdx": 7,
+      "n": 116,
+      "title": "Директива v-click-outside",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "v-click-outside закрывает dropdown при клике вне. Callback как значение. Удаление при unmount.",
+      "criteria": [
+        "Клик вне вызывает callback",
+        "Клик внутри — не вызывает",
+        "Обработчик удаляется при unmount",
+        "Несколько элементов независимы"
+      ],
+      "code": "const { createApp, ref } = Vue\nconst vClickOutside = {\n  mounted(el, binding) {\n    // TODO: document.addEventListener + el.contains check\n  },\n  unmounted(el) { /* TODO: removeEventListener */ }\n}\nconst App = {\n  directives: { clickOutside: vClickOutside },\n  setup() { const open=ref(false); return { open } },\n  template: `<div style=\"padding:12px;position:relative\">\n    <button @click=\"open=true\">Открыть меню</button>\n    <div v-if=\"open\" v-click-outside=\"()=>open=false\"\n      style=\"position:absolute;background:#fff;border:1px solid #ddd;padding:8px;box-shadow:0 2px 8px rgba(0,0,0,.1)\">\n      <p>Кликни вне чтобы закрыть</p>\n    </div>\n  </div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 116: v-click-outside"
+    },
+    {
+      "id": "t117",
+      "sectionN": 2,
+      "topicIdx": 7,
+      "n": 117,
+      "title": "v-tooltip",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "v-tooltip с mouseenter/leave. Аргумент для позиции: v-tooltip:top, :bottom.",
+      "criteria": [
+        "Показывается при mouseenter",
+        "Скрывается при mouseleave",
+        "4 позиции top/bottom/left/right",
+        "Удаляется при unmount"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 117: v-tooltip\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 117: v-tooltip"
+    },
+    {
+      "id": "t118",
+      "sectionN": 2,
+      "topicIdx": 7,
+      "n": 118,
+      "title": "v-lazy-img",
+      "diff": 3,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Ленивая загрузка через IntersectionObserver. Placeholder до появления.",
+      "criteria": [
+        "За viewport не загружается",
+        "При прокрутке загружается",
+        "Placeholder до загрузки",
+        "Observer отключается"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 118: v-lazy-img\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 118: v-lazy-img"
+    },
+    {
+      "id": "t119",
+      "sectionN": 2,
+      "topicIdx": 7,
+      "n": 119,
+      "title": "v-permission",
+      "diff": 3,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Скрытие UI по правам. Права из provide/inject.",
+      "criteria": [
+        "Скрывается без права",
+        "Массив: AND-логика",
+        "Права из provide",
+        "display:none vs removeChild"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 119: v-permission\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 119: v-permission"
+    },
+    {
+      "id": "t120",
+      "sectionN": 2,
+      "topicIdx": 7,
+      "n": 120,
+      "title": "v-ripple",
+      "diff": 3,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Material ripple-эффект при клике. Координаты из MouseEvent.",
+      "criteria": [
+        "Ripple от точки клика",
+        "Анимация 600мс",
+        "Span удаляется",
+        "Работает на любом элементе"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 120: v-ripple\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 120: v-ripple"
+    },
+    {
+      "id": "t121",
+      "sectionN": 2,
+      "topicIdx": 7,
+      "n": 121,
+      "title": "Все хуки директивы",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "v-debug логирует все 7 хуков жизненного цикла директивы.",
+      "criteria": [
+        "Все 7 хуков",
+        "created: не в DOM",
+        "mounted: isConnected=true",
+        "beforeUpdate получает oldValue"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 121: Все хуки директивы\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 121: Все хуки директивы"
+    },
+    {
+      "id": "t122",
+      "sectionN": 2,
+      "topicIdx": 7,
+      "n": 122,
+      "title": "v-scroll-reveal",
+      "diff": 3,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Fade-in + slide-up при входе в viewport. Модификатор .delay-200.",
+      "criteria": [
+        "Невидим до viewport",
+        "Анимация при входе",
+        "Срабатывает один раз",
+        "Задержка через модификатор"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 122: v-scroll-reveal\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 122: v-scroll-reveal"
+    },
+    {
+      "id": "t123",
+      "sectionN": 2,
+      "topicIdx": 7,
+      "n": 123,
+      "title": "v-mask (телефон)",
+      "diff": 3,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Маска +7 (XXX) XXX-XX-XX. Автозамена 8 на +7.",
+      "criteria": [
+        "Ввод форматируется",
+        "Нецифры игнорируются",
+        "8→+7",
+        "Backspace корректен"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 123: v-mask (телефон)\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 123: v-mask (телефон)"
+    },
+    {
+      "id": "t124",
+      "sectionN": 2,
+      "topicIdx": 7,
+      "n": 124,
+      "title": "v-highlight",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Подсветка текста через mark. Регистронезависимо.",
+      "criteria": [
+        "Все вхождения подсвечены",
+        "Регистронезависимый",
+        "Обновляется при изменении",
+        "XSS-защита"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 124: v-highlight\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 124: v-highlight"
+    },
+    {
+      "id": "t125",
+      "sectionN": 2,
+      "topicIdx": 7,
+      "n": 125,
+      "title": "TypeScript типизация директив",
+      "diff": 3,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Directive, DirectiveBinding, declare global.",
+      "criteria": [
+        "Directive правильно типизирует",
+        "DirectiveBinding типизирует",
+        "HTMLElement расширен",
+        "TS ошибка при неверном типе"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 125: TypeScript типизация директив\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 125: TypeScript типизация директив"
+    },
+    {
+      "id": "t126",
+      "sectionN": 2,
+      "topicIdx": 7,
+      "n": 126,
+      "title": "v-auto-animate",
+      "diff": 3,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "MutationObserver + Web Animations API.",
+      "criteria": [
+        "Добавленные анимируются",
+        "Удалённые анимируются",
+        "MutationObserver childList",
+        "Observer очищается при unmount"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 126: v-auto-animate\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 126: v-auto-animate"
+    },
+    {
+      "id": "t127",
+      "sectionN": 2,
+      "topicIdx": 7,
+      "n": 127,
+      "title": "Глобальные vs локальные директивы",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Файл directives/index с регистрацией плагином.",
+      "criteria": [
+        "Директивы в отдельных файлах",
+        "Плагин registerDirectives",
+        "Глобальные для частых",
+        "Локальные для специфичных"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, watchEffect, onMounted } = Vue\n// Задача 127: Глобальные vs локальные директивы\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 127: Глобальные vs локальные директивы"
+    },
+    {
+      "id": "t128",
+      "sectionN": 3,
+      "topicIdx": 0,
+      "n": 128,
+      "title": "defineProps — базовое объявление",
+      "diff": 1,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Создай UserCard с пропсами name (String, required), age (Number, default 0), avatar (String), isOnline (Boolean, default false). Отобрази все пропсы.",
+      "criteria": [
+        "required:true вызывает предупреждение без пропса",
+        "default применяется когда пропс не передан",
+        "Boolean без значения равен true",
+        "Пропсы доступны в шаблоне напрямую"
+      ],
+      "code": "const { createApp } = Vue\nconst UserCard = {\n  // TODO: defineProps({ name, age, avatar, isOnline })\n  props: {},\n  template: `<div style=\"border:1px solid #42b883;padding:12px;border-radius:8px;max-width:250px;font-family:sans-serif\">\n    TODO: отобрази пропсы\n  </div>`\n}\nconst App = {\n  components: { UserCard },\n  template: `<div style=\"padding:12px;display:flex;gap:12px;flex-wrap:wrap\">\n    <UserCard name=\"Alice\" :age=\"30\" isOnline />\n    <UserCard name=\"Bob\" />\n  </div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "const { createApp } = Vue\nconst UserCard = {\n  props: {\n    name:     { type: String, required: true },\n    age:      { type: Number, default: 0 },\n    avatar:   { type: String, default: '🧑' },\n    isOnline: { type: Boolean, default: false },\n  },\n  template: `<div style=\"border:1px solid #42b883;padding:12px;border-radius:8px;max-width:220px;font-family:sans-serif\">\n    <div style=\"font-size:2rem\">{{ avatar }}</div>\n    <h3 style=\"margin:6px 0 4px\">{{ name }}</h3>\n    <p style=\"color:#666;font-size:13px\">Возраст: {{ age }}</p>\n    <p :style=\"{color: isOnline ? '#42b883' : '#999'}\">\n      {{ isOnline ? '🟢 Онлайн' : '⚫ Офлайн' }}\n    </p>\n  </div>`\n}\nconst App = {\n  components: { UserCard },\n  template: `<div style=\"padding:12px;display:flex;gap:12px;flex-wrap:wrap\">\n    <UserCard name=\"Alice\" :age=\"30\" avatar=\"👩\" isOnline />\n    <UserCard name=\"Bob\" :age=\"25\" />\n  </div>`\n}\ncreateApp(App).mount('#app')"
+    },
+    {
+      "id": "t129",
+      "sectionN": 3,
+      "topicIdx": 0,
+      "n": 129,
+      "title": "Валидатор пропса",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Создай Button с пропсом variant принимающим только 'primary'|'secondary'|'danger'|'ghost'. Добавь validator. При неверном значении — предупреждение.",
+      "criteria": [
+        "validator возвращает true для допустимых значений",
+        "false → предупреждение Vue",
+        "default применяется при отсутствии пропса",
+        "Показан пример неверного значения"
+      ],
+      "code": "const { createApp } = Vue\nconst MyButton = {\n  props: {\n    variant: {\n      type: String,\n      default: 'primary',\n      // TODO: добавь validator\n    },\n    size: { type: String, default: 'md' }\n  },\n  template: `<button :class=\"['btn', 'btn-'+variant, 'btn-'+size]\">\n    <slot />\n  </button>`\n}\nconst App = {\n  components: { MyButton },\n  template: `<div style=\"padding:12px;display:flex;gap:8px;flex-wrap:wrap;font-family:sans-serif\">\n    <MyButton variant=\"primary\">Primary</MyButton>\n    <MyButton variant=\"danger\">Danger</MyButton>\n    <MyButton variant=\"ghost\">Ghost</MyButton>\n    <!-- Неверное значение — должно быть предупреждение: -->\n    <MyButton variant=\"invalid\">Invalid</MyButton>\n    <style>\n      .btn{padding:6px 14px;border:none;border-radius:4px;cursor:pointer;font-size:14px}\n      .btn-primary{background:#42b883;color:white}\n      .btn-secondary{background:#35495e;color:white}\n      .btn-danger{background:#ef4444;color:white}\n      .btn-ghost{background:transparent;border:1px solid #d0d0d0}\n      .btn-sm{font-size:12px;padding:3px 9px}.btn-lg{font-size:16px;padding:10px 20px}\n    </style>\n  </div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "const { createApp } = Vue\nconst MyButton = {\n  props: {\n    variant: {\n      type: String,\n      default: 'primary',\n      validator: v => ['primary','secondary','danger','ghost'].includes(v)\n    },\n    size: {\n      type: String,\n      default: 'md',\n      validator: v => ['sm','md','lg'].includes(v)\n    }\n  },\n  template: `<button :class=\"['btn','btn-'+variant,'btn-'+size]\"><slot /></button>`\n}\nconst App = {\n  components: { MyButton },\n  template: `<div style=\"padding:12px;display:flex;gap:8px;flex-wrap:wrap;font-family:sans-serif\">\n    <MyButton variant=\"primary\">Primary ✅</MyButton>\n    <MyButton variant=\"secondary\">Secondary ✅</MyButton>\n    <MyButton variant=\"danger\">Danger ✅</MyButton>\n    <MyButton variant=\"ghost\">Ghost ✅</MyButton>\n    <MyButton variant=\"invalid\">Invalid ❌ (см. консоль)</MyButton>\n    <p style=\"width:100%;font-size:12px;color:#666;margin-top:8px\">\n      💡 Открой консоль — увидишь предупреждение Vue о неверном variant\n    </p>\n    <style>.btn{padding:6px 14px;border:none;border-radius:4px;cursor:pointer;font-size:14px}\n    .btn-primary{background:#42b883;color:white}.btn-secondary{background:#35495e;color:white}\n    .btn-danger{background:#ef4444;color:white}.btn-ghost{background:transparent;border:1px solid #d0d0d0}\n    .btn-sm{font-size:12px;padding:3px 9px}.btn-lg{font-size:16px;padding:10px 20px}</style>\n  </div>`\n}\ncreateApp(App).mount('#app')"
+    },
+    {
+      "id": "t130",
+      "sectionN": 3,
+      "topicIdx": 0,
+      "n": 130,
+      "title": "Пропсы множественных типов",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "value принимает String | Number. icon принимает String или Object. Показ и TS-типизация.",
+      "criteria": [
+        "type:[String,Number] принимает оба",
+        "typeof value может быть string или number",
+        "PropType для объект-компонента",
+        "Рендер: строка→текст, объект→компонент"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, onMounted } = Vue\n// Задача 130: Пропсы множественных типов\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 130: Пропсы множественных типов"
+    },
+    {
+      "id": "t131",
+      "sectionN": 3,
+      "topicIdx": 0,
+      "n": 131,
+      "title": "Дефолтные значения объектов и массивов",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Пропсы columns (Array) и options (Object) с фабричными функциями default.",
+      "criteria": [
+        "default:[] вызывает предупреждение",
+        "default:()=>[] создаёт новый массив",
+        "Два экземпляра с default:[] — мутации пересекаются",
+        "С фабрикой изменения изолированы"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, onMounted } = Vue\n// Задача 131: Дефолтные значения объектов и массивов\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 131: Дефолтные значения объектов и массивов"
+    },
+    {
+      "id": "t132",
+      "sectionN": 3,
+      "topicIdx": 0,
+      "n": 132,
+      "title": "withDefaults и TypeScript",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Avatar компонент с полной TS-типизацией через withDefaults(defineProps<Props>(), {...}).",
+      "criteria": [
+        "withDefaults корректно инферит типы",
+        "Дефолты только для необязательных",
+        "IDE autocomplete для union типов",
+        "Неверный тип — TS ошибка"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, onMounted } = Vue\n// Задача 132: withDefaults и TypeScript\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 132: withDefaults и TypeScript"
+    },
+    {
+      "id": "t133",
+      "sectionN": 3,
+      "topicIdx": 0,
+      "n": 133,
+      "title": "Однонаправленный поток данных",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "3 паттерна вместо мутации пропса: локальная копия, computed, emit события.",
+      "criteria": [
+        "Прямая мутация вызывает предупреждение",
+        "Паттерн 1: ref(props.count) локальная копия",
+        "Паттерн 2: computed трансформация",
+        "Паттерн 3: emit для управляемых"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, onMounted } = Vue\n// Задача 133: Однонаправленный поток данных\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 133: Однонаправленный поток данных"
+    },
+    {
+      "id": "t134",
+      "sectionN": 3,
+      "topicIdx": 0,
+      "n": 134,
+      "title": "Пропсы как kebab-case",
+      "diff": 1,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "camelCase в JS/TS, kebab-case в HTML-шаблонах — оба варианта эквивалентны.",
+      "criteria": [
+        "camelCase и kebab-case эквивалентны",
+        "В JS всегда camelCase",
+        "HTML регистронезависим — kebab предпочтительнее",
+        "Оба варианта работают"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, onMounted } = Vue\n// Задача 134: Пропсы как kebab-case\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 134: Пропсы как kebab-case"
+    },
+    {
+      "id": "t135",
+      "sectionN": 3,
+      "topicIdx": 0,
+      "n": 135,
+      "title": "Передача всех пропсов через v-bind",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "FormField-обёртка передаёт все атрибуты внутреннему Input через v-bind=$attrs.",
+      "criteria": [
+        "$attrs содержит необъявленные атрибуты",
+        "inheritAttrs:false предотвращает авто-применение",
+        "v-bind=$attrs передаёт на Input",
+        "class и style тоже в $attrs"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, onMounted } = Vue\n// Задача 135: Передача всех пропсов через v-bind\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 135: Передача всех пропсов через v-bind"
+    },
+    {
+      "id": "t136",
+      "sectionN": 3,
+      "topicIdx": 0,
+      "n": 136,
+      "title": "Реактивность пропсов в composables",
+      "diff": 3,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "useSearch(query): передача props.query напрямую теряет реактивность. Исправление через toRef или getter.",
+      "criteria": [
+        "props.query напрямую — строка без реактивности",
+        "toRef(props,'query') — реактивный ref",
+        "()=>props.query — getter-подход",
+        "toValue() принимает оба формата"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, onMounted } = Vue\n// Задача 136: Реактивность пропсов в composables\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 136: Реактивность пропсов в composables"
+    },
+    {
+      "id": "t137",
+      "sectionN": 3,
+      "topicIdx": 0,
+      "n": 137,
+      "title": "Пропсы и TypeScript сложные типы",
+      "diff": 3,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Array as PropType<Option[]>, Function как коллбэк, generic Select<T>.",
+      "criteria": [
+        "PropType<Option[]> типизирует массив",
+        "Function as PropType типизирует коллбэк",
+        "Generic компонент инферит тип из options",
+        "keyof T ограничивает labelKey"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, onMounted } = Vue\n// Задача 137: Пропсы и TypeScript сложные типы\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 137: Пропсы и TypeScript сложные типы"
+    },
+    {
+      "id": "t138",
+      "sectionN": 3,
+      "topicIdx": 1,
+      "n": 138,
+      "title": "defineEmits — базовое объявление",
+      "diff": 1,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Создай Counter с кнопками +/-. Объяви события increment/decrement через defineEmits. Покажи разницу массива и объекта.",
+      "criteria": [
+        "defineEmits с массивом — простое объявление",
+        "defineEmits с объектом — валидация payload",
+        "Невалидный payload → предупреждение",
+        "Родитель обновляет счётчик"
+      ],
+      "code": "const { createApp, ref } = Vue\nconst Counter = {\n  // Вариант 1 — массив:\n  // emits: ['increment', 'decrement']\n  // Вариант 2 — объект с валидацией:\n  emits: {\n    increment: null,\n    decrement: null,\n    // TODO: 'update:modelValue': (val) => typeof val === 'number'\n  },\n  template: `<div style=\"display:flex;gap:8px;align-items:center\">\n    <button @click=\"$emit('decrement')\">−</button>\n    <slot />\n    <button @click=\"$emit('increment')\">+</button>\n  </div>`\n}\nconst App = {\n  components: { Counter },\n  setup() {\n    const count = ref(0)\n    return { count }\n  },\n  template: `<div style=\"padding:12px;font-family:sans-serif\">\n    <Counter @increment=\"count++\" @decrement=\"count--\">\n      <span style=\"font-size:1.4rem;font-weight:700;min-width:2rem;text-align:center\">{{ count }}</span>\n    </Counter>\n  </div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "const { createApp, ref } = Vue\nconst Counter = {\n  emits: {\n    increment: null,\n    decrement: null,\n    reset: null,\n  },\n  template: `<div style=\"display:flex;gap:8px;align-items:center\">\n    <button @click=\"$emit('decrement')\" style=\"width:32px;height:32px;border-radius:50%;border:1px solid #d0d0d0;cursor:pointer;font-size:18px\">−</button>\n    <slot />\n    <button @click=\"$emit('increment')\" style=\"width:32px;height:32px;border-radius:50%;border:none;background:#42b883;color:white;cursor:pointer;font-size:18px\">+</button>\n    <button @click=\"$emit('reset')\" style=\"font-size:12px;border:none;background:transparent;color:#999;cursor:pointer\">сброс</button>\n  </div>`\n}\nconst App = {\n  components: { Counter },\n  setup() {\n    const count = ref(0)\n    return { count }\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\">\n    <Counter @increment=\"count++\" @decrement=\"count--\" @reset=\"count=0\">\n      <span style=\"font-size:1.5rem;font-weight:700;min-width:3rem;text-align:center;display:inline-block\">{{ count }}</span>\n    </Counter>\n  </div>`\n}\ncreateApp(App).mount('#app')"
+    },
+    {
+      "id": "t139",
+      "sectionN": 3,
+      "topicIdx": 1,
+      "n": 139,
+      "title": "TypeScript типизация emit",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Типизируй emit через defineEmits<{...}>(): Modal с событиями close (без аргументов), confirm (payload reason+timestamp), error (Error объект).",
+      "criteria": [
+        "close:[] означает без аргументов",
+        "confirm:[payload] типизирует аргументы",
+        "Неверный payload → TS ошибка",
+        "Автодополнение при вызове emit()"
+      ],
+      "code": "const { createApp, ref } = Vue\n// В реальном проекте использовался бы defineEmits<{...}>()\n// Здесь демонстрируем через объектный синтаксис с валидацией\nconst Modal = {\n  emits: {\n    close: null,\n    // TODO: confirm с валидацией payload { reason: string }\n    // TODO: error с валидацией Error объекта\n  },\n  setup(props, { emit }) {\n    function onConfirm() {\n      emit('confirm', { reason: 'user_action', timestamp: Date.now() })\n    }\n    return { onConfirm }\n  },\n  template: `<div style=\"border:1px solid #ddd;padding:16px;border-radius:8px;max-width:300px\">\n    <h3 style=\"margin:0 0 12px\">Диалог</h3>\n    <div style=\"display:flex;gap:8px\">\n      <button @click=\"$emit('close')\">Отмена</button>\n      <button @click=\"onConfirm\" style=\"background:#42b883;color:white;border:none;padding:5px 12px;border-radius:4px;cursor:pointer\">Подтвердить</button>\n    </div>\n  </div>`\n}\nconst App = {\n  components: { Modal },\n  setup() {\n    const log = ref([])\n    return { log,\n      onClose: () => log.value.unshift('close'),\n      onConfirm: p => log.value.unshift('confirm: '+p.reason),\n      onError: e => log.value.unshift('error: '+e.message),\n    }\n  },\n  template: `<div style=\"padding:12px;font-family:sans-serif\">\n    <Modal @close=\"onClose\" @confirm=\"onConfirm\" @error=\"onError\" />\n    <div style=\"margin-top:12px;font-size:13px;color:#555\">\n      <p v-for=\"e in log\" :key=\"e\">{{ e }}</p>\n    </div>\n  </div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 139: TypeScript типизация emit"
+    },
+    {
+      "id": "t140",
+      "sectionN": 3,
+      "topicIdx": 1,
+      "n": 140,
+      "title": "Соглашения об именовании событий",
+      "diff": 1,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "camelCase в emit(), kebab-case в шаблоне. update:propName для v-model.",
+      "criteria": [
+        "camelCase→kebab автоконвертация",
+        "update:modelValue для v-model",
+        "update:propName для именованных v-model",
+        "Оба стиля работают"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, onMounted } = Vue\n// Задача 140: Соглашения об именовании событий\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 140: Соглашения об именовании событий"
+    },
+    {
+      "id": "t141",
+      "sectionN": 3,
+      "topicIdx": 1,
+      "n": 141,
+      "title": "Валидация payload события",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "FileUpload с событием uploaded: {file, url, size}. Валидатор проверяет каждое поле.",
+      "criteria": [
+        "Валидатор возвращает true/false",
+        "false→предупреждение без исключения",
+        "Все 3 поля валидируются",
+        "Показан пример с некорректным payload"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, onMounted } = Vue\n// Задача 141: Валидация payload события\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 141: Валидация payload события"
+    },
+    {
+      "id": "t142",
+      "sectionN": 3,
+      "topicIdx": 1,
+      "n": 142,
+      "title": "Событие как замена мутации пропса",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "InputField: родитель владеет значением, компонент только сообщает об изменениях.",
+      "criteria": [
+        "Компонент не мутирует props.modelValue",
+        "Все изменения через emit",
+        "v-model в родителе работает",
+        "Дополнительное событие clear"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, onMounted } = Vue\n// Задача 142: Событие как замена мутации пропса\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 142: Событие как замена мутации пропса"
+    },
+    {
+      "id": "t143",
+      "sectionN": 3,
+      "topicIdx": 1,
+      "n": 143,
+      "title": "Всплытие событий через уровни",
+      "diff": 3,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "GrandParent→Parent→Child. Ручная ретрансляция и через $attrs.",
+      "criteria": [
+        "Ручная ретрансляция — Parent явно emit",
+        "Через $attrs автоматически",
+        "GrandParent получает в обоих",
+        "Use-case каждого подхода"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, onMounted } = Vue\n// Задача 143: Всплытие событий через уровни\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 143: Всплытие событий через уровни"
+    },
+    {
+      "id": "t144",
+      "sectionN": 3,
+      "topicIdx": 1,
+      "n": 144,
+      "title": "Нативные DOM события на компонентах",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "CustomInput: @focus @blur проксируются через inheritAttrs:false + v-bind=$attrs.",
+      "criteria": [
+        "$attrs включает event listeners",
+        "v-bind=$attrs на input",
+        "inheritAttrs:false предотвращает двойное",
+        "@keydown.enter работает"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, onMounted } = Vue\n// Задача 144: Нативные DOM события на компонентах\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 144: Нативные DOM события на компонентах"
+    },
+    {
+      "id": "t145",
+      "sectionN": 3,
+      "topicIdx": 2,
+      "n": 145,
+      "title": "Базовый slot и fallback-контент",
+      "diff": 1,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Компонент Card с единственным слотом и fallback-контентом. Продемонстрируй оба случая: с контентом и без.",
+      "criteria": [
+        "С контентом fallback не показывается",
+        "Без контента показывается fallback",
+        "Слот принимает любой HTML",
+        "Несколько элементов рендерятся корректно"
+      ],
+      "code": "const { createApp } = Vue\nconst Card = {\n  template: `<div style=\"border:1px solid #e5e7eb;border-radius:8px;padding:16px;max-width:300px\">\n    <slot>\n      <!-- TODO: fallback контент -->\n    </slot>\n  </div>`\n}\nconst App = {\n  components: { Card },\n  template: `<div style=\"padding:12px;font-family:sans-serif;display:flex;gap:12px;flex-wrap:wrap\">\n    <!-- С контентом: -->\n    <Card><h3>Заголовок</h3><p>Контент карточки</p></Card>\n    <!-- Без контента (должен показать fallback): -->\n    <Card />\n  </div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "const { createApp } = Vue\nconst Card = {\n  template: `<div style=\"border:1px solid #e5e7eb;border-radius:8px;padding:16px;max-width:300px;font-family:sans-serif\">\n    <slot>\n      <p style=\"color:#9ca3af;text-align:center;padding:16px\">Нет содержимого</p>\n    </slot>\n  </div>`\n}\nconst App = {\n  components: { Card },\n  template: `<div style=\"padding:12px;display:flex;gap:12px;flex-wrap:wrap\">\n    <Card>\n      <h3 style=\"margin:0 0 8px\">📦 С контентом</h3>\n      <p style=\"color:#666;margin:0\">Этот текст передан в слот</p>\n    </Card>\n    <Card />\n  </div>`\n}\ncreateApp(App).mount('#app')"
+    },
+    {
+      "id": "t146",
+      "sectionN": 3,
+      "topicIdx": 2,
+      "n": 146,
+      "title": "Именованные слоты",
+      "diff": 1,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "PageLayout с тремя именованными слотами: header, main, footer. Fallback для каждого. Сокращение #name.",
+      "criteria": [
+        "Три слота header/main/footer независимы",
+        "#name = v-slot:name",
+        "Незаполненный слот → fallback",
+        "Контент в правильном месте"
+      ],
+      "code": "const { createApp } = Vue\nconst PageLayout = {\n  template: `<div style=\"font-family:sans-serif;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden;max-width:400px\">\n    <header style=\"background:#f9fafb;padding:12px;border-bottom:1px solid #e5e7eb\">\n      <slot name=\"header\"><h3 style=\"margin:0;color:#9ca3af\">Без заголовка</h3></slot>\n    </header>\n    <main style=\"padding:16px\">\n      <slot><p style=\"color:#9ca3af\">Нет содержимого</p></slot>\n    </main>\n    <footer style=\"background:#f9fafb;padding:8px 12px;border-top:1px solid #e5e7eb;font-size:12px;color:#9ca3af\">\n      <slot name=\"footer\">Footer</slot>\n    </footer>\n  </div>`\n}\nconst App = {\n  components: { PageLayout },\n  template: `<div style=\"padding:12px;display:flex;gap:12px;flex-wrap:wrap\">\n    <!-- Все слоты заполнены: -->\n    <PageLayout>\n      <template #header><h3 style=\"margin:0\">Моя страница</h3></template>\n      <p>Основной контент</p>\n      <template #footer>© 2025</template>\n    </PageLayout>\n    <!-- Без footer (показывается fallback): -->\n    <PageLayout>\n      <template #header><h3 style=\"margin:0\">Только header</h3></template>\n      <p>Контент без footer</p>\n    </PageLayout>\n  </div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 146: Именованные слоты"
+    },
+    {
+      "id": "t147",
+      "sectionN": 3,
+      "topicIdx": 2,
+      "n": 147,
+      "title": "Слоты и область видимости",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Слот-контент видит переменные родителя, а не компонента-хоста. Правило компиляции.",
+      "criteria": [
+        "Слот видит переменные родителя",
+        "Переменные хоста НЕ доступны в слоте",
+        "Правило: компиляция там где написан шаблон",
+        "Исключение: scoped slots"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, onMounted } = Vue\n// Задача 147: Слоты и область видимости\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 147: Слоты и область видимости"
+    },
+    {
+      "id": "t148",
+      "sectionN": 3,
+      "topicIdx": 2,
+      "n": 148,
+      "title": "Дефолтный и именованные слоты вместе",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Alert с icon, default text и actions слотами. Безымянный контент → в default.",
+      "criteria": [
+        "Безымянный контент → <slot/>",
+        "Именованные через <template #name>",
+        "Можно смешивать",
+        "Порядок в шаблоне не зависит от родителя"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, onMounted } = Vue\n// Задача 148: Дефолтный и именованные слоты вместе\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 148: Дефолтный и именованные слоты вместе"
+    },
+    {
+      "id": "t149",
+      "sectionN": 3,
+      "topicIdx": 2,
+      "n": 149,
+      "title": "Динамические имена слотов",
+      "diff": 3,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "v-slot:[dynamicName] для переключения между слотами через переменную.",
+      "criteria": [
+        "v-slot:[dynamicName] корректно переключается",
+        "Смена activePanel — другой слот",
+        "Use-case: таб-интерфейс",
+        "Незаполненные → fallback"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, onMounted } = Vue\n// Задача 149: Динамические имена слотов\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 149: Динамические имена слотов"
+    },
+    {
+      "id": "t150",
+      "sectionN": 3,
+      "topicIdx": 2,
+      "n": 150,
+      "title": "Проверка заполненности через $slots",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Card скрывает <header> если слот header не заполнен. $slots.header как условие.",
+      "criteria": [
+        "$slots.header truthy если слот заполнен",
+        "Пустая <header> не рендерится",
+        "Работает для именованных и default",
+        "Полезно для опциональных секций"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, onMounted } = Vue\n// Задача 150: Проверка заполненности через $slots\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 150: Проверка заполненности через $slots"
+    },
+    {
+      "id": "t151",
+      "sectionN": 3,
+      "topicIdx": 3,
+      "n": 151,
+      "title": "Scoped slot — передача данных в слот",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "DataList передаёт item и index в scoped slot. Родитель сам решает как отображать.",
+      "criteria": [
+        "Компонент передаёт данные через атрибуты слота",
+        "Родитель получает через { item, index }",
+        "Разные родители используют один DataList по-разному",
+        "Два варианта использования одного DataList"
+      ],
+      "code": "const { createApp, ref } = Vue\nconst DataList = {\n  props: { items: Array },\n  template: `<ul style=\"list-style:none;padding:0\">\n    <li v-for=\"(item, index) in items\" :key=\"item.id\">\n      <!-- TODO: передай item и index в слот -->\n      <slot />\n    </li>\n  </ul>`\n}\nconst App = {\n  components: { DataList },\n  setup() {\n    const products = ref([\n      { id:1, name:'Клавиатура', price:3500 },\n      { id:2, name:'Мышь', price:900 },\n      { id:3, name:'Монитор', price:15000 },\n    ])\n    return { products }\n  },\n  template: `<div style=\"padding:12px;font-family:sans-serif\">\n    <!-- TODO: используй scoped slot для отображения -->\n    <DataList :items=\"products\">\n      <template #default>\n        TODO: получи item и index\n      </template>\n    </DataList>\n  </div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "const { createApp, ref } = Vue\nconst DataList = {\n  props: { items: Array },\n  template: `<ul style=\"list-style:none;padding:0;margin:0\">\n    <li v-for=\"(item, index) in items\" :key=\"item.id\">\n      <slot :item=\"item\" :index=\"index\" />\n    </li>\n  </ul>`\n}\nconst App = {\n  components: { DataList },\n  setup() {\n    const products = ref([\n      { id:1, name:'Клавиатура', price:3500 },\n      { id:2, name:'Мышь', price:900 },\n      { id:3, name:'Монитор', price:15000 },\n    ])\n    return { products }\n  },\n  template: `<div style=\"padding:12px;font-family:sans-serif\">\n    <p><b>Вариант 1 — простой список:</b></p>\n    <DataList :items=\"products\">\n      <template #default=\"{ item, index }\">\n        <div style=\"padding:6px 0;border-bottom:1px solid #f0f0f0\">\n          {{ index+1 }}. {{ item.name }} — {{ item.price }} ₽\n        </div>\n      </template>\n    </DataList>\n    <p style=\"margin-top:12px\"><b>Вариант 2 — карточки:</b></p>\n    <DataList :items=\"products\">\n      <template #default=\"{ item }\">\n        <div style=\"display:inline-block;border:1px solid #42b883;border-radius:6px;padding:6px 10px;margin:4px;font-size:13px\">\n          {{ item.name }} <b>{{ item.price }} ₽</b>\n        </div>\n      </template>\n    </DataList>\n  </div>`\n}\ncreateApp(App).mount('#app')"
+    },
+    {
+      "id": "t152",
+      "sectionN": 3,
+      "topicIdx": 3,
+      "n": 152,
+      "title": "Renderless компонент",
+      "diff": 3,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "MouseTracker без UI — только логика через default scoped slot. x,y координаты мыши.",
+      "criteria": [
+        "MouseTracker без собственного HTML",
+        "Родитель контролирует UI",
+        "x/y реактивны при движении",
+        "onUnmounted убирает listener"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, onMounted } = Vue\n// Задача 152: Renderless компонент\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 152: Renderless компонент"
+    },
+    {
+      "id": "t153",
+      "sectionN": 3,
+      "topicIdx": 3,
+      "n": 153,
+      "title": "Scoped slot с fallback",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "LoadingWrapper передаёт data/isLoading/error/refetch в слот. Без слота — дефолтный UI.",
+      "criteria": [
+        "Без слота — fallback UI",
+        "Со слотом — полный контроль",
+        "refetch доступен в слоте",
+        "Все переменные реактивны"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, onMounted } = Vue\n// Задача 153: Scoped slot с fallback\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 153: Scoped slot с fallback"
+    },
+    {
+      "id": "t154",
+      "sectionN": 3,
+      "topicIdx": 3,
+      "n": 154,
+      "title": "Деструктуризация в v-slot",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Все варианты: { row, index }, переименование { row: item }, default { actions=[] }, rest.",
+      "criteria": [
+        "Простая деструктуризация",
+        "Переименование { row: item }",
+        "Default значение { actions=[] }",
+        "Rest оператор"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, onMounted } = Vue\n// Задача 154: Деструктуризация в v-slot\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 154: Деструктуризация в v-slot"
+    },
+    {
+      "id": "t155",
+      "sectionN": 3,
+      "topicIdx": 3,
+      "n": 155,
+      "title": "Scoped slots в v-for — динамические шаблоны",
+      "diff": 3,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Table с columns[] и data[]. Кастомный cell-слот по имени колонки.",
+      "criteria": [
+        "Колонки без слота → plain text",
+        "Колонки со слотом → кастомный рендеринг",
+        "row и value в каждом слоте",
+        "Новая колонка без изменения Table"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, onMounted } = Vue\n// Задача 155: Scoped slots в v-for — динамические шаблоны\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 155: Scoped slots в v-for — динамические шаблоны"
+    },
+    {
+      "id": "t156",
+      "sectionN": 3,
+      "topicIdx": 4,
+      "n": 156,
+      "title": "Структура SFC и script setup",
+      "diff": 1,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Объясни структуру SFC: <script setup>, <template>, <style scoped>. Сравни с Options API.",
+      "criteria": [
+        "<script setup> компилируется в setup()",
+        "Все объявления доступны в шаблоне автоматически",
+        "scoped стили только для этого компонента",
+        "В <script setup> не нужен return {}"
+      ],
+      "code": "const { createApp, ref, computed } = Vue\n// В реальном SFC это было бы в <script setup>:\nconst ProductCard = {\n  props: { name: String, price: Number, discount: Number },\n  setup(props) {\n    // TODO: computed finalPrice\n    return { }\n  },\n  template: `<div style=\"border:1px solid #e5e7eb;padding:12px;border-radius:8px;max-width:200px;font-family:sans-serif\">\n    <h3 style=\"margin:0 0 8px\">{{ name }}</h3>\n    <!-- TODO: покажи finalPrice -->\n  </div>`\n}\nconst App = {\n  components: { ProductCard },\n  template: `<div style=\"padding:12px;display:flex;gap:12px\">\n    <ProductCard name=\"Ноутбук\" :price=\"80000\" :discount=\"10\" />\n    <ProductCard name=\"Мышь\" :price=\"1500\" />\n  </div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "const { createApp, ref, computed } = Vue\nconst ProductCard = {\n  props: { name: String, price: Number, discount: { type: Number, default: 0 } },\n  setup(props) {\n    const finalPrice = computed(() =>\n      props.discount ? Math.round(props.price * (1 - props.discount/100)) : props.price\n    )\n    return { finalPrice }\n  },\n  template: `<div style=\"border:1px solid #e5e7eb;padding:12px;border-radius:8px;max-width:200px;font-family:sans-serif\">\n    <h3 style=\"margin:0 0 8px\">{{ name }}</h3>\n    <p style=\"margin:0;font-size:18px;font-weight:700;color:#42b883\">{{ finalPrice.toLocaleString() }} ₽</p>\n    <p v-if=\"discount\" style=\"margin:4px 0 0;font-size:12px;color:#9ca3af;text-decoration:line-through\">{{ price.toLocaleString() }} ₽</p>\n    <p v-if=\"discount\" style=\"margin:2px 0 0;font-size:12px;color:#ef4444\">−{{ discount }}%</p>\n  </div>`\n}\nconst App = {\n  components: { ProductCard },\n  template: `<div style=\"padding:12px;display:flex;gap:12px;flex-wrap:wrap\">\n    <ProductCard name=\"Ноутбук\" :price=\"80000\" :discount=\"10\" />\n    <ProductCard name=\"Мышь\" :price=\"1500\" />\n  </div>`\n}\ncreateApp(App).mount('#app')"
+    },
+    {
+      "id": "t157",
+      "sectionN": 3,
+      "topicIdx": 4,
+      "n": 157,
+      "title": "Scoped стили и CSS Modules",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Три подхода: scoped styles, CSS Modules, CSS custom properties. :deep() для дочерних.",
+      "criteria": [
+        "scoped предотвращает утечку",
+        ":deep() для дочерних компонентов",
+        "CSS Modules: $style.className",
+        "Показан use-case каждого"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, onMounted } = Vue\n// Задача 157: Scoped стили и CSS Modules\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 157: Scoped стили и CSS Modules"
+    },
+    {
+      "id": "t158",
+      "sectionN": 3,
+      "topicIdx": 4,
+      "n": 158,
+      "title": "defineOptions и опции компонента",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "defineOptions({ name, inheritAttrs }) в <script setup>. Рекурсивный компонент через имя.",
+      "criteria": [
+        "defineOptions задаёт name",
+        "Имя в Vue DevTools",
+        "inheritAttrs через defineOptions",
+        "Рекурсивный TreeNode"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, onMounted } = Vue\n// Задача 158: defineOptions и опции компонента\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 158: defineOptions и опции компонента"
+    },
+    {
+      "id": "t159",
+      "sectionN": 3,
+      "topicIdx": 4,
+      "n": 159,
+      "title": "Импорт компонентов в SFC",
+      "diff": 1,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "В <script setup> импорт = регистрация без components:{}. Сравни с Options API.",
+      "criteria": [
+        "Импорт сразу доступен в шаблоне",
+        "Нет components: {} в setup",
+        "defineAsyncComponent работает",
+        "Показана разница с Options API"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, onMounted } = Vue\n// Задача 159: Импорт компонентов в SFC\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 159: Импорт компонентов в SFC"
+    },
+    {
+      "id": "t160",
+      "sectionN": 3,
+      "topicIdx": 4,
+      "n": 160,
+      "title": "v-bind в <style> — CSS к состоянию",
+      "diff": 3,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "v-bind(color) и v-bind('fontSize+\\'px\\'') в <style scoped>. Реализация через CSS custom properties.",
+      "criteria": [
+        "v-bind() в CSS реактивно",
+        "Выражения в v-bind()",
+        "Через CSS custom properties",
+        "Работает только в scoped/module"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, onMounted } = Vue\n// Задача 160: v-bind в <style> — CSS к состоянию\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 160: v-bind в <style> — CSS к состоянию"
+    },
+    {
+      "id": "t161",
+      "sectionN": 3,
+      "topicIdx": 5,
+      "n": 161,
+      "title": "Глобальная vs локальная регистрация",
+      "diff": 1,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Зарегистрируй Button глобально через app.component(). Modal — локально через импорт. Trade-offs.",
+      "criteria": [
+        "Глобальный компонент везде без импорта",
+        "Локальный требует импорта, но tree-shaking",
+        "Глобальные всегда в бандле",
+        "Плагин для пакетной регистрации"
+      ],
+      "code": "const { createApp } = Vue\n// Глобальная регистрация:\nconst AppButton = {\n  template: `<button style=\"background:#42b883;color:white;border:none;padding:5px 14px;border-radius:4px;cursor:pointer\"><slot/></button>`\n}\n// Локальная регистрация (через components:{}):\nconst AppModal = {\n  template: `<div style=\"border:2px solid #35495e;padding:16px;border-radius:8px;margin-top:8px\"><slot/></div>`\n}\nconst app = createApp({\n  // Локальная: только здесь\n  components: { AppModal },\n  template: `<div style=\"padding:12px;font-family:sans-serif\">\n    <!-- Глобальный — доступен без регистрации в components: -->\n    <AppButton>Глобальная кнопка</AppButton>\n    <!-- Локальный: -->\n    <AppModal>Локальный модал</AppModal>\n  </div>`\n})\n// TODO: зарегистрируй AppButton глобально\napp.mount('#app')",
+      "sol": "const { createApp } = Vue\nconst AppButton = {\n  template: `<button style=\"background:#42b883;color:white;border:none;padding:5px 14px;border-radius:4px;cursor:pointer;margin-right:8px\"><slot/></button>`\n}\nconst AppModal = {\n  template: `<div style=\"border:2px solid #35495e;padding:12px;border-radius:8px;margin-top:8px;font-size:14px\"><slot/></div>`\n}\nconst app = createApp({\n  components: { AppModal },\n  template: `<div style=\"padding:12px;font-family:sans-serif\">\n    <AppButton>✅ Глобальная кнопка</AppButton>\n    <AppButton>Ещё одна (тоже глобальная)</AppButton>\n    <AppModal>📦 Локальный модал (только здесь)</AppModal>\n    <p style=\"font-size:12px;color:#666;margin-top:8px\">\n      💡 Глобальные: UI kit. Локальные: страничные компоненты.\n    </p>\n  </div>`\n})\napp.component('AppButton', AppButton) // Глобальная регистрация\napp.mount('#app')"
+    },
+    {
+      "id": "t162",
+      "sectionN": 3,
+      "topicIdx": 5,
+      "n": 162,
+      "title": "defineAsyncComponent и ленивая загрузка",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "loadingComponent, errorComponent, delay, timeout. Network tab — отдельный chunk.",
+      "criteria": [
+        "Ленивая загрузка при первом рендере",
+        "loadingComponent через delay мс",
+        "timeout → errorComponent",
+        "Внутри Suspense — fallback вместо loading"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, onMounted } = Vue\n// Задача 162: defineAsyncComponent и ленивая загрузка\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 162: defineAsyncComponent и ленивая загрузка"
+    },
+    {
+      "id": "t163",
+      "sectionN": 3,
+      "topicIdx": 5,
+      "n": 163,
+      "title": "Авто-импорт компонентов",
+      "diff": 3,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "unplugin-vue-components: авто-регистрация из src/components. Tree-shaking + DTS.",
+      "criteria": [
+        "Компоненты без импорта через плагин",
+        "components.d.ts автогенерируется",
+        "Tree-shaking работает",
+        "Вложенные: UiButton → ui/Button.vue"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, onMounted } = Vue\n// Задача 163: Авто-импорт компонентов\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 163: Авто-импорт компонентов"
+    },
+    {
+      "id": "t164",
+      "sectionN": 3,
+      "topicIdx": 6,
+      "n": 164,
+      "title": "defineExpose — публичный API компонента",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "VideoPlayer с методами play()/pause()/seek(time) через defineExpose. Родитель управляет плеером через ref.",
+      "criteria": [
+        "Без defineExpose родитель не видит внутренние данные",
+        "defineExpose явно определяет публичный API",
+        "player.play() вызывает метод внутри",
+        "currentTime реактивно отражает состояние"
+      ],
+      "code": "const { createApp, ref, onUnmounted } = Vue\nconst VideoPlayer = {\n  setup() {\n    const isPlaying = ref(false)\n    const currentTime = ref(0)\n    let timer = null\n\n    function play() { isPlaying.value = true; timer = setInterval(()=>currentTime.value++, 1000) }\n    function pause() { isPlaying.value = false; clearInterval(timer) }\n    function seek(t) { currentTime.value = t }\n\n    onUnmounted(() => clearInterval(timer))\n\n    // TODO: defineExpose({ play, pause, seek, currentTime })\n\n    return { isPlaying, currentTime }\n  },\n  template: `<div style=\"border:1px solid #e5e7eb;padding:12px;border-radius:8px;background:#f9fafb;font-family:sans-serif\">\n    <p>Статус: {{ isPlaying ? '▶ Играет' : '⏸ Пауза' }}</p>\n    <p>Время: {{ currentTime }}с</p>\n  </div>`\n}\nconst App = {\n  components: { VideoPlayer },\n  setup() {\n    const player = ref(null)\n    return { player }\n  },\n  template: `<div style=\"padding:12px;font-family:sans-serif\">\n    <VideoPlayer ref=\"player\" />\n    <div style=\"display:flex;gap:8px;margin-top:8px\">\n      <button @click=\"player?.play?.()\">▶ Play</button>\n      <button @click=\"player?.pause?.()\">⏸ Pause</button>\n      <button @click=\"player?.seek?.(30)\">→ 30с</button>\n    </div>\n  </div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "const { createApp, ref, onUnmounted } = Vue\nconst VideoPlayer = {\n  setup() {\n    const isPlaying = ref(false)\n    const currentTime = ref(0)\n    let timer = null\n\n    function play() { if(isPlaying.value) return; isPlaying.value=true; timer=setInterval(()=>currentTime.value++,1000) }\n    function pause() { isPlaying.value=false; clearInterval(timer) }\n    function seek(t) { currentTime.value = Math.max(0,t) }\n\n    onUnmounted(() => clearInterval(timer))\n\n    // Публичный API компонента:\n    const exposed = { play, pause, seek, currentTime }\n    // В реальном SFC: defineExpose(exposed)\n    return { isPlaying, currentTime, ...exposed }\n  },\n  template: `<div style=\"border:1px solid #e5e7eb;padding:12px;border-radius:8px;background:#f9fafb;font-family:sans-serif\">\n    <p>Статус: <b>{{ isPlaying ? '▶ Играет' : '⏸ Пауза' }}</b></p>\n    <div style=\"background:#e5e7eb;height:4px;border-radius:2px;margin:8px 0\">\n      <div :style=\"{width:Math.min(currentTime*2,100)+'%',height:'100%',background:'#42b883',borderRadius:'2px',transition:'width .5s'}\"></div>\n    </div>\n    <p style=\"font-size:13px;color:#666\">{{ currentTime }}с</p>\n  </div>`\n}\nconst App = {\n  components: { VideoPlayer },\n  setup() { const player = ref(null); return { player } },\n  template: `<div style=\"padding:16px;font-family:sans-serif;max-width:320px\">\n    <VideoPlayer ref=\"player\" />\n    <div style=\"display:flex;gap:8px;margin-top:12px\">\n      <button @click=\"player.play()\">▶ Play</button>\n      <button @click=\"player.pause()\">⏸ Pause</button>\n      <button @click=\"player.seek(0)\">⟳ Reset</button>\n      <button @click=\"player.seek(30)\">→ 30с</button>\n    </div>\n  </div>`\n}\ncreateApp(App).mount('#app')"
+    },
+    {
+      "id": "t165",
+      "sectionN": 3,
+      "topicIdx": 6,
+      "n": 165,
+      "title": "useTemplateRef и refs в v-for",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Одиночный ref и массив refs из v-for. Измерение высот всех элементов.",
+      "criteria": [
+        "useTemplateRef null до mounted",
+        "После mounted — DOM-элемент",
+        "ref в v-for — массив всех элементов",
+        "Массив обновляется при изменении списка"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, onMounted } = Vue\n// Задача 165: useTemplateRef и refs в v-for\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 165: useTemplateRef и refs в v-for"
+    },
+    {
+      "id": "t166",
+      "sectionN": 3,
+      "topicIdx": 6,
+      "n": 166,
+      "title": "Ref на компонент и вызов методов",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Form с submit()/reset() через defineExpose. Внешняя кнопка Save.",
+      "criteria": [
+        "formRef.value?.submit() с optional chaining",
+        "null до монтирования",
+        "reset() через Object.assign",
+        "formData доступен для чтения"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, onMounted } = Vue\n// Задача 166: Ref на компонент и вызов методов\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 166: Ref на компонент и вызов методов"
+    },
+    {
+      "id": "t167",
+      "sectionN": 3,
+      "topicIdx": 7,
+      "n": 167,
+      "title": "Fallthrough атрибуты — базовое поведение",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "MyInput: class, style, id, placeholder из родителя автоматически применяются к корневому элементу.",
+      "criteria": [
+        "class из родителя сливается с class компонента",
+        "style добавляется",
+        "id/placeholder применяются к корневому",
+        "Event listeners тоже проходят"
+      ],
+      "code": "const { createApp } = Vue\nconst MyInput = {\n  // Однокорневой компонент — attrs применяются автоматически\n  template: `<input class=\"input-base\" type=\"text\"\n    style=\"border:1px solid #d0d0d0;border-radius:4px;padding:6px 10px;font-size:14px\"/>`\n}\nconst App = {\n  components: { MyInput },\n  template: `<div style=\"padding:12px;font-family:sans-serif;display:flex;flex-direction:column;gap:8px\">\n    <!-- class и placeholder из родителя → применяются к input -->\n    <MyInput class=\"highlight\" placeholder=\"Введите имя\" id=\"username\"\n      style=\"border-color:#42b883\" />\n    <p style=\"font-size:12px;color:#666\">Проверь в DevTools — class=\"input-base highlight\"</p>\n    <style>.highlight{background:#f0fdf4}</style>\n  </div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 167: Fallthrough атрибуты"
+    },
+    {
+      "id": "t168",
+      "sectionN": 3,
+      "topicIdx": 7,
+      "n": 168,
+      "title": "inheritAttrs: false и ручное $attrs",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "FormGroup: атрибуты должны идти на <input>, а не на корневой <div>. inheritAttrs: false + v-bind=$attrs.",
+      "criteria": [
+        "inheritAttrs:false отключает автоприменение",
+        "v-bind=$attrs явно на input",
+        "label :for=$attrs.id",
+        "class из родителя идёт на input"
+      ],
+      "code": "const { createApp, ref } = Vue\nconst FormGroup = {\n  // TODO: добавь inheritAttrs: false\n  props: ['label', 'error'],\n  template: `<div class=\"form-group\">\n    <label>{{ label }}</label>\n    <!-- TODO: input с v-bind=\"$attrs\" -->\n    <input />\n    <span v-if=\"error\" style=\"color:#ef4444;font-size:12px\">{{ error }}</span>\n  </div>`\n}\nconst App = {\n  components: { FormGroup },\n  setup() { const email = ref(''); return { email } },\n  template: `<div style=\"padding:16px;font-family:sans-serif;max-width:320px\">\n    <FormGroup\n      label=\"Email\"\n      id=\"email\"\n      type=\"email\"\n      placeholder=\"user@example.com\"\n      :error=\"email && !email.includes('@') ? 'Неверный формат' : ''\"\n      v-model=\"email\"\n    />\n    <p style=\"margin-top:8px;font-size:13px;color:#666\">{{ email }}</p>\n    <style>.form-group{margin-bottom:12px}.form-group label{display:block;font-size:13px;color:#374151;margin-bottom:4px}</style>\n  </div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "const { createApp, ref } = Vue\nconst FormGroup = {\n  inheritAttrs: false,\n  props: ['label', 'error'],\n  template: `<div class=\"form-group\">\n    <label :for=\"$attrs.id\" style=\"display:block;font-size:13px;color:#374151;margin-bottom:4px\">{{ label }}</label>\n    <input v-bind=\"$attrs\"\n      style=\"width:100%;padding:6px 10px;border:1px solid;border-color:inherit;border-radius:4px;font-size:14px;box-sizing:border-box\"\n      :style=\"{borderColor: error ? '#ef4444' : '#d0d0d0'}\" />\n    <span v-if=\"error\" style=\"color:#ef4444;font-size:12px;display:block;margin-top:4px\">{{ error }}</span>\n  </div>`\n}\nconst App = {\n  components: { FormGroup },\n  setup() { const email = ref(''); return { email } },\n  template: `<div style=\"padding:16px;font-family:sans-serif;max-width:320px\">\n    <FormGroup label=\"Email\" id=\"email\" type=\"email\" placeholder=\"user@example.com\"\n      :error=\"email && !email.includes('@') ? 'Введите корректный email' : ''\"\n      :value=\"email\" @input=\"email=$event.target.value\" />\n    <p style=\"margin-top:8px;font-size:13px;color:#666\">Значение: {{ email }}</p>\n  </div>`\n}\ncreateApp(App).mount('#app')"
+    },
+    {
+      "id": "t169",
+      "sectionN": 3,
+      "topicIdx": 7,
+      "n": 169,
+      "title": "$attrs в многокорневых компонентах",
+      "diff": 3,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Vue 3 поддерживает несколько корневых элементов. inheritAttrs:false обязателен. Ручное распределение $attrs.",
+      "criteria": [
+        "Без inheritAttrs:false предупреждение",
+        "С false attrs не применяются",
+        "Явное применение $attrs к нужным",
+        "Разделение class и id между корнями"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, onMounted } = Vue\n// Задача 169: $attrs в многокорневых компонентах\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 169: $attrs в многокорневых компонентах"
+    },
+    {
+      "id": "t170",
+      "sectionN": 3,
+      "topicIdx": 7,
+      "n": 170,
+      "title": "useAttrs() composable",
+      "diff": 2,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "useAttrs() в composable. Разделение на eventAttrs, styleAttrs, nativeAttrs.",
+      "criteria": [
+        "useAttrs() тот же объект что $attrs",
+        "Фильтрация onXxx → event listeners",
+        "nativeAttrs: placeholder,type,id",
+        "Реактивен при изменении атрибутов"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, onMounted } = Vue\n// Задача 170: useAttrs() composable\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 170: useAttrs() composable"
+    },
+    {
+      "id": "t171",
+      "sectionN": 3,
+      "topicIdx": 7,
+      "n": 171,
+      "title": "Прозрачный компонент-обёртка",
+      "diff": 3,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "TextInput — прозрачная обёртка над input. v-model, нативные атрибуты и события работают как у input.",
+      "criteria": [
+        "v-model работает как на нативном",
+        "type/placeholder/maxlength проходят",
+        "@focus/@blur проходят",
+        "class из родителя на обёртке"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, onMounted } = Vue\n// Задача 171: Прозрачный компонент-обёртка\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 171: Прозрачный компонент-обёртка"
+    },
+    {
+      "id": "t172",
+      "sectionN": 3,
+      "topicIdx": 7,
+      "n": 172,
+      "title": "Сложный Dialog компонент",
+      "diff": 3,
+      "dual": false,
+      "noRun": false,
+      "extras": [],
+      "cond": "Dialog объединяет: именованные слоты, scoped slot actions, inheritAttrs:false, defineExpose open/close.",
+      "criteria": [
+        "Слоты header/body/footer с fallback",
+        "Scoped slot actions передаёт close",
+        "defineExpose open/close",
+        "persistent блокирует закрытие"
+      ],
+      "code": "const { createApp, ref, reactive, computed, watch, onMounted } = Vue\n// Задача 172: Сложный Dialog компонент\nconst App = {\n  setup() {\n    // TODO: реализуй решение\n    return {}\n  },\n  template: `<div style=\"padding:16px;font-family:sans-serif\"><p style=\"color:#999\">Реализуй решение согласно условию</p></div>`\n}\ncreateApp(App).mount('#app')",
+      "sol": "// Реализуй самостоятельно, затем нажми «Проверить»\n// Задача 172: Сложный Dialog компонент"
+    }
+  ]
+}
